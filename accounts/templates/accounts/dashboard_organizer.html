@@ -1,0 +1,75 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}Organizer Dashboard | Campus Events{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <span class="badge text-bg-success mb-2">ORGANIZER PORTAL</span>
+            <h1 class="auth-heading mb-1">
+                Welcome, {{ request.user.username }}!
+            </h1>
+            <p class="text-secondary mb-0">
+                Create and manage your university events.
+            </p>
+        </div>
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+                <button type="submit" class="btn btn-outline-secondary">
+                    Sign out
+                </button>
+        </form>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <div class="fs-2 mb-3">➕</div>
+                    <h5 class="fw-bold">Create Event</h5>
+                    <p class="text-secondary">
+                        Create a new workshop, seminar or university event.
+                    </p>
+                    <span class="text-success fw-semibold">Coming soon</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <div class="fs-2 mb-3">📋</div>
+                    <h5 class="fw-bold">Manage Events</h5>
+                    <p class="text-secondary">
+                        Edit, cancel and monitor your organized events.
+                    </p>
+                    <span class="text-success fw-semibold">Coming soon</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <div class="fs-2 mb-3">👥</div>
+                    <h5 class="fw-bold">Participants</h5>
+                    <p class="text-secondary">
+                        View confirmed participants and ordered waitlists.
+                    </p>
+                    <span class="text-success fw-semibold">Coming soon</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
