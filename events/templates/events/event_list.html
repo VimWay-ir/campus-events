@@ -6,11 +6,15 @@
 {% block content %}
 <div class="container py-4">
 
-    <div class="mb-4">
-        <h2 class="fw-bold">Upcoming Events</h2>
-        <p class="text-muted">
-            Discover upcoming events at your university.
-        </p>
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold">Upcoming Events</h2>
+            <p class="text-muted">Discover upcoming events at your university.</p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            Dashboard
+        </a>
     </div>
 
     <!-- Search and Filter -->
