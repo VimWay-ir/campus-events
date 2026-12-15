@@ -11,9 +11,11 @@ It provides transparency about:
 - The generated or modified artifacts.
 - Human review and engineering decisions.
 - Corrections made during development.
-- Verification methods and results.
+- Verification methods and observed results.
 
 AI tools are used as development assistants. They do not replace engineering judgment, requirements analysis, testing, security review, or responsibility for the final software.
+
+The prompt descriptions in this document are faithful summaries of the work performed. They are not necessarily verbatim copies of every original conversation.
 
 ## 2. AI-Assisted Development Principles
 
@@ -34,14 +36,14 @@ The following principles govern AI usage in this project:
 |---|---|
 | ChatGPT | Requirements analysis, architecture design, documentation, code assistance, debugging, and review |
 | Windsurf | AI-assisted development within the local code editor |
-| GitHub | Source control, change history, and collaboration |
-| GitHub Actions | Automated verification of the repository |
+| GitHub | Source control, change history, and repository hosting |
+| GitHub Actions | Automated repository verification |
 
 Only tools actually used during the project should be retained in the final tool list. Their use must be distinguished from tools merely considered or planned.
 
 ## 4. Prompt and Decision Log
 
-The following entries summarize the key AI-assisted activities in chronological order. They are descriptions of the work performed, not claims that every sentence is an exact verbatim prompt.
+The following entries summarize the key AI-assisted activities in chronological order.
 
 ### P-001 — Assignment Analysis
 
@@ -63,15 +65,15 @@ Analyze the supplied Campus Events assignment document. Extract all functional r
 
 The requirements were used as the baseline for subsequent project documentation. The assignment document remains authoritative where a conflict occurs.
 
-**Verification status:** Requirements must be checked against the original assignment before final submission.
+**Verification:** Requirements must be checked against the original assignment before final submission.
 
 ### P-002 — README Design
 
-**Objective:** Create a concise and professional GitHub project overview.
+**Objective:** Create a professional GitHub project overview.
 
 **Prompt summary:**
 
-Design a high-quality README for Campus Events using professional open-source project documentation practices. Include project purpose, core features, technology stack, architecture overview, setup guidance, and project status without unnecessary repetition.
+Design a README for Campus Events using professional open-source project documentation practices. Include project purpose, core features, technology stack, architecture overview, setup guidance, and project status.
 
 **AI-assisted output:**
 
@@ -81,7 +83,7 @@ Design a high-quality README for Campus Events using professional open-source pr
 
 The README structure and content were refined to balance completeness and readability.
 
-**Verification status:** Repository presence and rendered Markdown can be checked on GitHub. Setup instructions must be verified against the final implementation.
+**Verification:** Repository presence and rendered Markdown can be checked on GitHub. Setup instructions must match the final implementation.
 
 ### P-003 — AI Coding Instructions
 
@@ -89,7 +91,7 @@ The README structure and content were refined to balance completeness and readab
 
 **Prompt summary:**
 
-Create root-level AI development instructions that define the project architecture, layer responsibilities, business-rule ownership, database-access restrictions, testing expectations, security requirements, and coding standards.
+Create root-level AI development instructions defining the project architecture, layer responsibilities, business-rule ownership, database-access restrictions, testing expectations, security requirements, and coding standards.
 
 **AI-assisted output:**
 
@@ -99,7 +101,7 @@ Create root-level AI development instructions that define the project architectu
 
 The instructions establish service-layer ownership of R1–R7 and prohibit business workflows in views and templates.
 
-**Verification status:** Must be checked against the actual source code during implementation.
+**Verification:** The instructions must remain consistent with the actual source code.
 
 ### P-004 — Software Requirements Specification
 
@@ -115,9 +117,9 @@ Produce a Software Requirements Specification for Campus Events, including actor
 
 **Human review:**
 
-The specification includes the required roles, authentication, event management, registration, waitlist, participant lists, and bilingual interface requirements.
+The specification covers the required roles, authentication, event management, registration, waitlist, participant lists, and interface requirements.
 
-**Verification status:** Must be reconciled with the instructor's specification and implemented functionality.
+**Verification:** The specification must be reconciled with the instructor's requirements and implemented functionality.
 
 ### P-005 — Business Rules Formalization
 
@@ -135,7 +137,7 @@ Formalize R1–R7 with preconditions, expected behavior, invariants, edge cases,
 
 The rules were separated into explicit behaviors to support implementation and automated verification.
 
-**Verification status:** Business-rule correctness must be demonstrated through service implementation and automated tests.
+**Verification:** Business-rule correctness must be demonstrated through service implementation and automated tests.
 
 ### P-006 — Acceptance Criteria
 
@@ -153,7 +155,7 @@ Convert the project requirements and business rules into uniquely identified acc
 
 Acceptance criteria were organized to support implementation review and testing.
 
-**Verification status:** Each criterion must be linked to implementation and actual test evidence.
+**Verification:** Each criterion must be linked to implementation and actual test evidence.
 
 ### P-007 — Requirements Traceability
 
@@ -171,7 +173,7 @@ Create a requirements traceability matrix connecting instructor requirements, SR
 
 Implementation and verification status were explicitly distinguished.
 
-**Verification status:** The matrix must be updated as real source files and test results become available.
+**Verification:** The matrix must be updated as implementation and test evidence become available.
 
 ### P-008 — Architecture Design
 
@@ -179,7 +181,7 @@ Implementation and verification status were explicitly distinguished.
 
 **Prompt summary:**
 
-Design a modular Django architecture with clear separation between presentation, services, selectors, models, and infrastructure. Define domain entities, authorization boundaries, transaction handling, concurrency control, and the project structure.
+Design a modular Django architecture with clear separation between presentation, services, selectors, models, and infrastructure. Define domain entities, authorization boundaries, transaction handling, concurrency control, and project structure.
 
 **AI-assisted output:**
 
@@ -191,7 +193,7 @@ The design uses a modular monolith, PostgreSQL, a custom Django User model, and 
 
 A key domain distinction was established: event cancellation is separate from student registration cancellation. Historical registration records must remain available.
 
-**Verification status:** Architecture decisions are specifications until confirmed by implementation and tests.
+**Verification:** Architecture decisions were compared with the implemented application structure.
 
 ### P-009 — Testing Strategy
 
@@ -207,9 +209,9 @@ Develop a testing strategy covering R1–R7, authentication, role-based authoriz
 
 **Human review:**
 
-SQLite was distinguished from PostgreSQL for concurrency verification. The strategy requires database-backed tests for row-level locking behavior.
+PostgreSQL was selected for concurrency verification because the application uses database row-level locking.
 
-**Verification status:** No test is considered passed until it has actually executed successfully.
+**Verification:** The implemented test suite was executed against PostgreSQL. Test results are recorded separately from planned test coverage.
 
 ### P-010 — Security Specification
 
@@ -227,7 +229,7 @@ Prepare a security specification covering authentication, authorization, role es
 
 The specification emphasizes server-side authorization, organizer ownership validation, and separation of application roles from Django administrative flags.
 
-**Verification status:** Security controls require implementation review and automated verification.
+**Verification:** Security controls require implementation review and automated verification. The existence of this document alone does not establish a complete security audit.
 
 ### P-011 — Deployment Strategy
 
@@ -245,7 +247,152 @@ Design a deployment strategy for a Django and PostgreSQL application using Docke
 
 Hosting providers are treated as candidates until their availability, database persistence, and deployment behavior are verified.
 
-**Verification status:** Deployment remains unverified until the application is publicly accessible and its workflows have been tested.
+**Verification:** Local containerized execution was verified. Public production deployment remains a separate task.
+
+### P-012 — Django Application Implementation
+
+**Objective:** Implement the core Campus Events application using the documented architecture.
+
+**Prompt summary:**
+
+Implement the Django application with separate accounts, events, and registrations modules. Follow the modular architecture and keep models, views, forms, services, and selectors responsible for distinct concerns.
+
+**AI-assisted output:**
+
+- Custom user and role model.
+- Event and registration models.
+- Application forms, views, URLs, and selectors.
+- Role-specific application workflows.
+- Service-layer business operations.
+
+**Human review:**
+
+The implementation was developed and reviewed against the documented requirements. Architectural responsibilities were kept separate, with business operations handled by service functions.
+
+**Verification:** Application checks and automated tests were executed during development.
+
+### P-013 — Registration Services and Business Rules
+
+**Objective:** Implement registration, cancellation, capacity management, and waitlist behavior.
+
+**Prompt summary:**
+
+Implement R1–R7 in the service layer. Use database transactions and event-level row locking for capacity-sensitive operations. Preserve registration history and promote waitlisted students in deterministic FIFO order.
+
+**AI-assisted output:**
+
+- `registrations/services.py`
+- `events/services.py`
+- Related service and integration tests.
+
+**Human review:**
+
+The implementation uses an event-first locking order for registration operations. Confirmed registrations, waitlisted registrations, and cancelled registrations are treated as distinct states.
+
+**Verification:** Automated tests cover the business rules, including registration capacity, duplicate prevention, cancellation, and waitlist promotion. PostgreSQL is used for concurrency-sensitive tests.
+
+### P-014 — Authentication, Authorization, and User Interface
+
+**Objective:** Implement role-based access and the principal user workflows.
+
+**Prompt summary:**
+
+Review and implement authentication, role-specific dashboards, event discovery, organizer workflows, participant lists, and student registration views. Enforce permissions on the server side.
+
+**AI-assisted output:**
+
+- Account and dashboard workflows.
+- Event listing and organizer views.
+- Student registration views.
+- Related templates and navigation updates.
+
+**Human review:**
+
+Role checks and ownership checks were reviewed as server-side responsibilities. Navigation improvements were checked in the running application.
+
+**Verification:** Authentication and authorization tests were included in the automated suite. Dashboard navigation was manually checked in the browser.
+
+### P-015 — Automated Testing and Regression Verification
+
+**Objective:** Verify application behavior through automated tests.
+
+**Prompt summary:**
+
+Review the test suite for business-rule coverage, authentication, role restrictions, ownership, selectors, and PostgreSQL concurrency. Execute the complete suite and investigate failures.
+
+**AI-assisted output:**
+
+- Application test modules.
+- Business-rule and integration test cases.
+- Concurrency test coverage.
+
+**Human review:**
+
+Test failures and implementation behavior were reviewed before accepting the results.
+
+**Verification result:**
+
+The latest recorded local full-suite execution completed successfully:
+
+- Tests discovered: 38
+- Tests passed: 38
+- Failures: 0
+- Database: PostgreSQL
+
+The result applies to the recorded execution and does not automatically establish that every future code revision has passed.
+
+### P-016 — Docker and Production-Style Local Execution
+
+**Objective:** Prepare a reproducible containerized environment.
+
+**Prompt summary:**
+
+Configure Docker Compose for Django and PostgreSQL. Use environment-based configuration, a production-capable WSGI server, and static-file handling. Verify container health and application responses.
+
+**AI-assisted output:**
+
+- `Dockerfile`
+- `docker-compose.yml`
+- `.env.example`
+- Updated `requirements.txt`
+- Updated Django settings.
+
+**Human review and corrections:**
+
+- The application container was configured to use Gunicorn rather than Django's development server.
+- WhiteNoise was configured for static-file serving.
+- Static assets were collected during container startup.
+- Environment variables were reviewed to avoid relying on committed secrets.
+- Docker configuration and application startup behavior were checked.
+
+**Verification result:**
+
+- Docker image build completed.
+- PostgreSQL and web containers started.
+- Database migrations were checked.
+- Django system checks completed without reported issues.
+- Gunicorn startup was confirmed in container logs.
+- The local HTTP endpoint returned an expected redirect to the event listing.
+
+This verifies local containerized execution, not public production deployment.
+
+### P-017 — Continuous Integration
+
+**Objective:** Automate repository verification using GitHub Actions.
+
+**Prompt summary:**
+
+Create a GitHub Actions workflow that runs the Django test suite against PostgreSQL when changes are pushed to the main branch or submitted through a pull request.
+
+**AI-assisted output:**
+
+- `.github/workflows/django-ci.yml`
+
+**Human review:**
+
+The workflow was reviewed for its PostgreSQL service, Python environment, dependency installation, database configuration, and test command.
+
+**Verification:** The workflow was added to the repository. Its latest remote GitHub Actions result must be checked in the GitHub Actions interface before final submission.
 
 ## 5. Human Review and Verification Policy
 
@@ -263,24 +410,26 @@ Every AI-assisted contribution must pass the following review process:
 
 AI-generated code must never be accepted solely because it appears plausible or compiles successfully.
 
-## 6. Known Areas Requiring Implementation Verification
-
-The following design decisions require explicit verification during development:
+## 6. Known Areas Requiring Final Verification
 
 | Area | Required Verification |
 |---|---|
-| Custom User model | Configured before the first migration |
-| Application roles | Exactly one role per user |
+| Custom User model | Confirmed in the application configuration |
+| Application roles | Exactly one application role per user |
 | Duplicate prevention | Database constraint for active registrations |
-| Capacity management | PostgreSQL transaction and row locking |
-| Waitlist ordering | Deterministic ordering |
+| Capacity management | PostgreSQL transactions and row locking |
+| Waitlist ordering | Deterministic FIFO ordering |
 | Automatic promotion | Atomic cancellation and promotion |
 | Event cancellation | Historical registration records preserved |
 | Organizer ownership | Server-side ownership enforcement |
-| Security | Automated authorization and security tests |
-| Internationalization | Persian RTL and English LTR |
-| CI | Successful GitHub Actions execution |
+| Automated tests | Full suite and required test evidence |
+| GitHub Actions | Successful remote workflow execution |
+| Security | Final security review and production configuration |
+| User interface | Verify all required student, organizer, and admin workflows |
+| Event details | Verify remaining capacity and current user's registration status and waitlist position |
+| Demo accounts | Replace README placeholders with verified test account instructions |
 | Deployment | Public application and production smoke tests |
+| Traceability | Map each instructor requirement to implementation and test evidence |
 
 ## 7. Recording Future AI-Assisted Changes
 
@@ -289,7 +438,7 @@ Future significant AI-assisted development tasks should be appended to this docu
 Each new entry should contain:
 
 - Prompt ID.
-- Date.
+- Date, when known.
 - Objective.
 - Prompt summary or exact prompt where useful.
 - Files created or modified.
@@ -319,27 +468,40 @@ A status of VERIFIED may only be used when supporting evidence exists.
 
 ## 8. Current Project Status
 
-At the time of this documentation stage:
+At this documentation stage:
 
-- Project requirements have been analyzed.
-- Core engineering specifications have been prepared.
-- Architecture and testing strategies have been documented.
-- Security and deployment specifications have been prepared.
-- Actual application implementation and automated test execution remain separate tasks.
+- Assignment requirements have been analyzed.
+- The core engineering specifications and project documentation have been prepared.
+- The Django application has been implemented.
+- Authentication and role-based workflows have been developed.
+- Registration and waitlist services have been implemented.
+- The R1–R7 business rules have corresponding automated test coverage.
+- The latest recorded local full test run completed with 38 passing tests.
+- Docker Compose local execution has been verified.
+- Gunicorn startup and local HTTP response have been verified.
+- A GitHub Actions workflow has been added to the repository.
 
-The presence of a design document does not imply that its corresponding functionality has been implemented.
+The following items still require final verification or completion:
+
+- Remote GitHub Actions execution result.
+- Final UI and acceptance-criteria review.
+- Completion of demo account documentation.
+- Final requirements traceability review.
+- Production security review.
+- Public deployment and production smoke tests, or the required local execution video if public deployment is not available.
+
+The presence of a design document does not imply that its corresponding functionality has been implemented. Likewise, local verification does not imply successful public deployment.
 
 ## 9. AI Use Disclosure
 
 Campus Events is an AI-assisted software engineering project.
 
-AI tools have supported requirements analysis, documentation, architecture planning, and development guidance.
+AI tools have supported requirements analysis, documentation, architecture planning, implementation guidance, debugging, testing guidance, and development review.
 
-All AI-assisted implementation contributions must be reviewed, tested, and accepted by the project developer before being considered part of the final application.
-
-The project developer remains responsible for the correctness, security, maintainability, and final quality of the submitted software.
+AI-assisted contributions were reviewed and tested before acceptance into the project. The project developer remains responsible for the correctness, security, maintainability, and final quality of the submitted software.
 
 ---
 
-**Document status:** AI-assisted development log  
-**Implementation status:** Documentation stage completed; implementation verification pending
+**Document status:** AI-assisted development log
+
+**Implementation status:** Core implementation completed; final verification and deployment preparation remain in progress.

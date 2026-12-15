@@ -1,4 +1,3 @@
-
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
@@ -76,4 +75,4 @@ def cancel_event_registration(request, registration_id):
     except ValidationError as error:
         messages.error(request, error.messages[0])
 
-    return redirect("my_registrations")
+    return redirect("event_list")

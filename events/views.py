@@ -1,24 +1,29 @@
-from registrations.models import Registration
+from django.contrib.auth.decorators import login_required
 from django.db import transaction
-
-from registrations.selectors import get_event_participants
-from django.views.decorators.http import require_POST
-from .services import cancel_event
 from django.shortcuts import get_object_or_404, render, redirect
+from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from accounts.models import User
+
+from registrations.models import Registration
+from registrations.selectors import (
+    get_event_participants,
+    get_student_event_status,
+)
+
 from .forms import EventForm
-
-from django.contrib.auth.decorators import login_required
-
 from .models import Event
-from .selectors import get_public_upcoming_events, get_organizer_events
+from .selectors import (
+    get_public_upcoming_events,
+    get_organizer_events,
+)
+from .services import cancel_event
 
 
 @login_required
 def event_list(request):
-    search_query = request.GET.get("q", "").strip()
+    search_query = request.GET.get("search", "").strip()
     category = request.GET.get("category", "").strip()
 
     valid_categories = {value for value, label in Event.Category.choices}
@@ -31,8 +36,26 @@ def event_list(request):
         category=category,
     )
 
+    event_data = []
+
+    for event in events:
+        item = {
+            "event": event,
+        }
+
+        if request.user.role == User.Role.STUDENT:
+            item.update(
+                get_student_event_status(
+                    event=event,
+                    student=request.user,
+                )
+            )
+
+        event_data.append(item)
+
     context = {
         "events": events,
+        "event_data": event_data,
         "search_query": search_query,
         "selected_category": category,
         "categories": Event.Category.choices,
@@ -41,6 +64,31 @@ def event_list(request):
     return render(
         request,
         "events/event_list.html",
+        context,
+    )
+
+
+@login_required
+def event_detail(request, event_id):
+    event = get_object_or_404(
+        Event,
+        id=event_id,
+        status=Event.Status.ACTIVE,
+    )
+
+    student_status = get_student_event_status(
+        event=event,
+        student=request.user,
+    )
+
+    context = {
+        "event": event,
+        **student_status,
+    }
+
+    return render(
+        request,
+        "events/event_detail.html",
         context,
     )
 
@@ -125,9 +173,7 @@ def event_update(request, event_id):
 
                         for registration in waiting_registrations:
                             registration.status = Registration.Status.CONFIRMED
-                            registration.save(
-                                update_fields=["status", "updated_at"]
-                            )
+                            registration.save(update_fields=["status", "updated_at"])
 
                     return redirect("organizer_event_list")
 
@@ -147,7 +193,6 @@ def event_update(request, event_id):
             "event": event,
         },
     )
-
 
 
 @role_required(User.Role.ORGANIZER)

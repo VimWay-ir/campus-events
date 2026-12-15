@@ -26,3 +26,47 @@ def get_student_registrations(*, student):
         .select_related("event", "event__organizer")
         .order_by("-created_at", "-id")
     )
+
+
+from django.db.models import Q
+
+
+def get_student_event_status(*, event, student):
+    confirmed_count = Registration.objects.filter(
+        event=event,
+        status=Registration.Status.CONFIRMED,
+    ).count()
+
+    registration = Registration.objects.filter(
+        event=event,
+        student=student,
+        status__in=[
+            Registration.Status.CONFIRMED,
+            Registration.Status.WAITLISTED,
+        ],
+    ).first()
+
+    waitlist_position = None
+
+    if registration and registration.status == Registration.Status.WAITLISTED:
+        waitlist_position = (
+            Registration.objects.filter(
+                event=event,
+                status=Registration.Status.WAITLISTED,
+            )
+            .filter(
+                Q(created_at__lt=registration.created_at)
+                | Q(
+                    created_at=registration.created_at,
+                    id__lte=registration.id,
+                )
+            )
+            .count()
+        )
+
+    return {
+        "registration": registration,
+        "confirmed_count": confirmed_count,
+        "remaining_capacity": max(event.capacity - confirmed_count, 0),
+        "waitlist_position": waitlist_position,
+    }

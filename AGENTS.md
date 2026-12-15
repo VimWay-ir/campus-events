@@ -26,16 +26,24 @@ Use the following technologies:
 - Django ORM
 - HTML, CSS, JavaScript
 - Bootstrap 5
-- pytest and pytest-django
+- Django Test Framework
 - Docker and Docker Compose
 - Git and GitHub
 - GitHub Actions
 
-Capacitor may be used later to provide an Android application. The web application remains the primary implementation target.
+Capacitor may be considered later to provide an Android application. The web application remains the primary implementation target.
+
+Do not introduce additional frameworks or dependencies without a clear technical justification.
 
 ## 3. Architecture
 
-Follow an MVC-oriented architecture enhanced with a dedicated Service Layer and Selectors.
+Follow a modular monolithic architecture based on Django's Model-View-Template (MVT) pattern, enhanced with a dedicated Service Layer and Selectors.
+
+The project consists of three main Django applications:
+
+- `accounts`: Authentication, user management, and role-based access control.
+- `events`: Event creation, management, discovery, and cancellation.
+- `registrations`: Student registration, cancellation, waiting-list management, and automatic promotion.
 
 Maintain strict separation of responsibilities.
 
@@ -88,6 +96,8 @@ Examples include:
 
 Services must enforce authorization-sensitive business operations where appropriate.
 
+Critical operations must use appropriate transaction boundaries and database locking.
+
 ### Selectors Layer
 
 Responsible for read-only data access and reusable query logic.
@@ -125,7 +135,7 @@ Each user must have exactly one application role:
 - ORGANIZER
 - ADMIN
 
-Use a custom Django user model from the beginning of development.
+Use a custom Django user model.
 
 ### Event
 
@@ -172,9 +182,11 @@ When a confirmed registration is cancelled, the first eligible waiting-list part
 
 A student must not have more than one active registration for the same event.
 
+A cancelled registration must not prevent a student from registering again when otherwise eligible.
+
 ### R5 — Past Event Restrictions
 
-Registration and cancellation must be forbidden after the event starts.
+Registration and cancellation must be forbidden when the current time is greater than or equal to the event's start datetime.
 
 ### R6 — Capacity Reduction
 
@@ -196,12 +208,15 @@ Requirements:
 
 - Use `transaction.atomic()` for critical multi-step operations.
 - Use appropriate row-level locking with `select_for_update()`.
+- Lock the Event row before locking related Registration rows.
 - Prevent race conditions during concurrent registration and cancellation.
 - Enforce data integrity through database constraints where appropriate.
 - Avoid relying exclusively on frontend validation.
 - Keep transaction boundaries inside the Services Layer.
 
 SQLite must not be treated as sufficient evidence of PostgreSQL row-locking correctness.
+
+PostgreSQL-backed tests are required for concurrency-sensitive functionality.
 
 ## 7. Authentication and Authorization
 
@@ -225,7 +240,13 @@ Never rely on hidden buttons or frontend restrictions as the only security mecha
 
 ## 8. Testing Requirements
 
-Use pytest and pytest-django.
+Use Django's built-in Test Framework for automated tests.
+
+The standard test command is:
+
+```bash
+python manage.py test
+```
 
 Tests must cover:
 
@@ -240,6 +261,8 @@ Tests must cover:
 
 Use appropriate database-backed transaction tests for concurrency-sensitive functionality.
 
+PostgreSQL must be used to verify row-locking behavior.
+
 Every new business operation must include relevant automated tests.
 
 Do not remove or weaken existing tests merely to make the test suite pass.
@@ -253,6 +276,7 @@ Do not remove or weaken existing tests merely to make the test suite pass.
 - Store environment-specific configuration in environment variables.
 - Never commit `.env` files or secrets.
 - Follow secure authentication and session practices.
+- Use secure cookie settings when serving the application over HTTPS.
 - Avoid raw SQL unless there is a documented technical justification.
 
 ## 10. Code Quality Standards
@@ -270,7 +294,7 @@ Do not modify unrelated files without a clear reason.
 
 ## 11. Internationalization and User Interface
 
-The application must support:
+The application should support:
 
 - Persian (RTL).
 - English (LTR).
@@ -279,19 +303,22 @@ The application must support:
 
 Keep presentation separate from business logic.
 
-Persian and English layouts must be tested independently.
+Persian and English layouts must be tested independently when implemented.
 
 ## 12. Continuous Integration
 
 Use GitHub Actions to:
 
+- Set up Python 3.11.
 - Install project dependencies.
 - Configure a PostgreSQL test database.
-- Apply database migrations.
+- Apply database migrations where required.
 - Execute automated tests.
 - Report failures clearly.
 
-Tests must run on every push and pull request.
+Tests must run on every push and pull request targeting the `main` branch.
+
+The CI environment must use PostgreSQL for concurrency-sensitive tests.
 
 ## 13. Documentation
 
@@ -300,10 +327,10 @@ Keep the following documentation up to date:
 - README.md
 - AGENTS.md
 - PROMPTS.md
-- Architecture documentation
-- Business rules documentation
-- Testing documentation
-- Deployment documentation
+- Architecture documentation, where applicable.
+- Business rules documentation.
+- Testing documentation.
+- Deployment documentation.
 
 Document significant architectural decisions and explain non-obvious implementation choices.
 
