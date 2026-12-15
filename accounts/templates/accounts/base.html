@@ -14,9 +14,15 @@
     <title>{% block title %}Campus Events{% endblock %}</title>
 
     {% if LANGUAGE_BIDI %}
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css"
+            rel="stylesheet"
+        >
     {% else %}
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        >
     {% endif %}
 
     <style>
@@ -59,15 +65,14 @@
 
         .main-content {
             flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 48px 16px;
+            width: 100%;
+            padding: 32px 0 48px;
         }
 
         .auth-container {
             width: 100%;
             max-width: 460px;
+            margin: 0 auto;
         }
 
         .auth-card {
@@ -139,7 +144,7 @@
 
         @media (max-width: 576px) {
             .main-content {
-                padding: 28px 14px;
+                padding: 24px 0 32px;
             }
 
             .auth-card {
@@ -158,6 +163,7 @@
 
 <body>
 
+    <!-- Navigation -->
     <nav class="navbar navbar-expand-lg">
         <div class="container">
             <a class="brand" href="/">
@@ -166,16 +172,45 @@
         </div>
     </nav>
 
+    <!-- Main Content -->
     <main class="main-content">
-        {% block content %}{% endblock %}
+        <div class="container">
+
+            <!-- Django Messages -->
+            {% if messages %}
+                <div class="messages-container mb-4">
+                    {% for message in messages %}
+                        <div
+                            class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                            role="alert"
+                        >
+                            {{ message }}
+
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close"
+                            ></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Page Content -->
+            {% block content %}{% endblock %}
+
+        </div>
     </main>
 
+    <!-- Footer -->
     <footer class="site-footer">
         <div class="container">
             © {% now "Y" %} Campus Events. All rights reserved.
         </div>
     </footer>
 
+    <!-- Bootstrap JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     {% block extra_js %}{% endblock %}

@@ -65,3 +65,37 @@ class DashboardTests(TestCase):
             response,
             "/accounts/login/?next=/accounts/",
         )
+
+    def test_logout_requires_post(self):
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("logout"))
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_user_can_logout_with_post(self):
+        self.client.force_login(self.student)
+
+        response = self.client.post(reverse("logout"))
+
+        self.assertRedirects(
+            response,
+            reverse("login"),
+        )
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertRedirects(
+            response,
+            "/accounts/login/?next=/accounts/",
+        )
+
+    def test_authenticated_user_is_redirected_from_login(self):
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse("login"))
+
+        self.assertRedirects(
+            response,
+            reverse("dashboard"),
+        )

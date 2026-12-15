@@ -1,0 +1,185 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}Manage Events | Campus Events{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <span class="badge text-bg-success mb-2">
+                ORGANIZER PORTAL
+            </span>
+
+            <h2 class="fw-bold mb-1">
+                Manage My Events
+            </h2>
+
+            <p class="text-secondary mb-0">
+                View and manage the events you have created.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'event_create' %}"
+               class="btn btn-primary">
+                + Create Event
+            </a>
+
+            <a href="{% url 'dashboard' %}"
+               class="btn btn-outline-secondary">
+                Dashboard
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Events Count -->
+    <div class="mb-3">
+        <h5 class="fw-semibold">
+            My Events
+            <span class="badge text-bg-secondary">
+                {{ events|length }}
+            </span>
+        </h5>
+    </div>
+
+    <!-- Events Table -->
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-3 py-3">Event Title</th>
+                            <th>Category</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Capacity</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for event in events %}
+
+                            <tr>
+                                <td class="px-3 fw-semibold">
+                                    {{ event.title }}
+                                </td>
+
+                                <td>
+                                    {{ event.get_category_display }}
+                                </td>
+
+                                <td>
+                                    {{ event.start_datetime|date:"M d, Y H:i" }}
+                                </td>
+
+                                <td>
+                                    {{ event.end_datetime|date:"M d, Y H:i" }}
+                                </td>
+
+                                <td>
+                                    {{ event.capacity }}
+                                </td>
+
+                                <td>
+                                    {% if event.status == "ACTIVE" %}
+                                        <span class="badge text-bg-success">
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">
+                                            Cancelled
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Actions -->
+                                <td class="text-center">
+
+                                    <!-- Edit -->
+                                    <a
+                                        href="{% url 'event_update' event.id %}"
+                                        class="btn btn-sm btn-outline-primary"
+                                    >
+                                        Edit
+                                    </a>
+
+                                    <!-- Participants -->
+                                    <a
+                                        href="{% url 'event_participants' event.id %}"
+                                        class="btn btn-sm btn-outline-success"
+                                    >
+                                        Participants
+                                    </a>
+
+                                    <!-- Cancel -->
+                                    {% if event.status == "ACTIVE" %}
+                                        <form method="post"
+                                              action="{% url 'event_cancel' event.id %}"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to cancel this event?');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Cancel
+                                            </button>
+
+                                        </form>
+                                    {% endif %}
+
+                                </td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+
+                                    <div class="fs-1 mb-3">📅</div>
+
+                                    <h5 class="fw-bold">
+                                        No Events Yet
+                                    </h5>
+
+                                    <p class="text-secondary mb-3">
+                                        You have not created any events yet.
+                                    </p>
+
+                                    <a href="{% url 'event_create' %}"
+                                       class="btn btn-primary">
+                                        Create Your First Event
+                                    </a>
+
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

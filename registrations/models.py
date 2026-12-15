@@ -10,6 +10,11 @@ class Registration(models.Model):
         WAITLISTED = "WAITLISTED", "Waitlisted"
         CANCELLED = "CANCELLED", "Cancelled"
 
+    class CancellationActor(models.TextChoices):
+        STUDENT = "STUDENT", "Student"
+        ORGANIZER = "ORGANIZER", "Organizer"
+        ADMIN = "ADMIN", "Admin"
+
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -27,6 +32,18 @@ class Registration(models.Model):
         choices=Status.choices,
         default=Status.CONFIRMED,
         db_index=True,
+    )
+
+    cancelled_by = models.CharField(
+        max_length=20,
+        choices=CancellationActor.choices,
+        null=True,
+        blank=True,
+    )
+
+    cancelled_at = models.DateTimeField(
+        null=True,
+        blank=True,
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -56,4 +73,4 @@ class Registration(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.student} - {self.event} " f"({self.status})"
+        return f"{self.student} - {self.event} ({self.status})"

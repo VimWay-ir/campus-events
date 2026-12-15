@@ -1,0 +1,214 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}Event Participants | Campus Events{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <span class="badge text-bg-success mb-2">
+                ORGANIZER PORTAL
+            </span>
+
+            <h2 class="fw-bold mb-1">
+                Event Participants
+            </h2>
+
+            <p class="text-secondary mb-0">
+                {{ event.title }}
+            </p>
+        </div>
+
+        <a href="{% url 'organizer_event_list' %}"
+           class="btn btn-outline-secondary">
+            Back to My Events
+        </a>
+
+    </div>
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body">
+                    <p class="text-secondary mb-1">
+                        Event Capacity
+                    </p>
+                    <h3 class="fw-bold mb-0">
+                        {{ event.capacity }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body">
+                    <p class="text-secondary mb-1">
+                        Confirmed Participants
+                    </p>
+                    <h3 class="fw-bold text-success mb-0">
+                        {{ confirmed_count }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body">
+                    <p class="text-secondary mb-1">
+                        Waiting List
+                    </p>
+                    <h3 class="fw-bold text-warning mb-0">
+                        {{ waitlisted_count }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Confirmed Participants -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                Confirmed Participants
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-3 py-3">#</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Registration Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for registration in confirmed %}
+
+                            <tr>
+                                <td class="px-3">
+                                    {{ forloop.counter }}
+                                </td>
+
+                                <td>
+                                    {{ registration.student.username }}
+                                </td>
+
+                                <td>
+                                    {{ registration.student.email|default:"—" }}
+                                </td>
+
+                                <td>
+                                    {{ registration.created_at|date:"M d, Y H:i" }}
+                                </td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="4"
+                                    class="text-center text-secondary py-4">
+                                    No confirmed participants yet.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Waiting List -->
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                Waiting List
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-3 py-3">Position</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Registration Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for registration in waitlisted %}
+
+                            <tr>
+                                <td class="px-3">
+                                    {{ forloop.counter }}
+                                </td>
+
+                                <td>
+                                    {{ registration.student.username }}
+                                </td>
+
+                                <td>
+                                    {{ registration.student.email|default:"—" }}
+                                </td>
+
+                                <td>
+                                    {{ registration.created_at|date:"M d, Y H:i" }}
+                                </td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="4"
+                                    class="text-center text-secondary py-4">
+                                    No students in the waiting list.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

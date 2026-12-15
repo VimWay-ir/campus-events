@@ -1,0 +1,167 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}My Registrations | Campus Events{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Page Header -->
+    <div class="mb-4">
+        <h2 class="fw-bold">My Registrations</h2>
+        <p class="text-muted">
+            View and manage your university event registrations.
+        </p>
+    </div>
+
+    <!-- Registration List -->
+    <div class="row g-4">
+
+        {% for registration in registrations %}
+
+            <div class="col-12">
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+
+                        <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+
+                            <!-- Event Information -->
+                            <div>
+                                <h5 class="fw-bold mb-2">
+                                    {{ registration.event.title }}
+                                </h5>
+
+                                <p class="text-muted mb-1">
+                                    <strong>Category:</strong>
+                                    {{ registration.event.get_category_display }}
+                                </p>
+
+                                <p class="text-muted mb-1">
+                                    <strong>Date:</strong>
+                                    {{ registration.event.start_datetime|date:"M d, Y - H:i" }}
+                                </p>
+
+                                <p class="text-muted mb-1">
+                                    <strong>Venue:</strong>
+                                    {{ registration.event.venue }}
+                                </p>
+
+                                <p class="text-muted mb-0">
+                                    <strong>Organizer:</strong>
+                                    {{ registration.event.organizer.username }}
+                                </p>
+                            </div>
+
+                            <!-- Registration Status -->
+                            <div class="text-md-end">
+
+                                <p class="text-muted small mb-2">
+                                    Registration Status
+                                </p>
+
+                                {% if registration.status == "CONFIRMED" %}
+
+                                    <span class="badge bg-success fs-6">
+                                        Confirmed
+                                    </span>
+
+                                {% elif registration.status == "WAITLISTED" %}
+
+                                    <span class="badge bg-warning text-dark fs-6">
+                                        Waitlisted
+                                    </span>
+
+                                {% elif registration.cancelled_by == "STUDENT" %}
+
+                                    <span class="badge bg-secondary fs-6">
+                                        Cancelled by yourself
+                                    </span>
+
+                                {% elif registration.cancelled_by == "ORGANIZER" %}
+
+                                    <span class="badge bg-danger fs-6">
+                                        Cancelled by organizer
+                                    </span>
+
+                                {% elif registration.cancelled_by == "ADMIN" %}
+
+                                    <span class="badge bg-danger fs-6">
+                                        Cancelled by admin
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary fs-6">
+                                        Cancelled
+                                    </span>
+
+                                {% endif %}
+
+                                <p class="text-muted small mt-3 mb-0">
+                                    Registered:
+                                    {{ registration.created_at|date:"M d, Y - H:i" }}
+                                </p>
+
+                                {% if registration.cancelled_at %}
+                                    <p class="text-muted small mt-2 mb-0">
+                                        Cancelled:
+                                        {{ registration.cancelled_at|date:"M d, Y - H:i" }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Cancel Registration -->
+                        {% if registration.status == "CONFIRMED" or registration.status == "WAITLISTED" %}
+                            <hr>
+
+                            <form
+                                method="post"
+                                action="{% url 'cancel_event_registration' registration.id %}"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-danger btn-sm"
+                                >
+                                    Cancel Registration
+                                </button>
+                            </form>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+                <div class="alert alert-info text-center py-4">
+                    <h5 class="alert-heading">
+                        No Registrations Yet
+                    </h5>
+
+                    <p class="mb-3">
+                        You have not registered for any events yet.
+                    </p>
+
+                    <a
+                        href="{% url 'event_list' %}"
+                        class="btn btn-primary"
+                    >
+                        Browse Events
+                    </a>
+                </div>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+{% endblock %}

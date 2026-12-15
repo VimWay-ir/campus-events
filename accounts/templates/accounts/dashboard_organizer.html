@@ -1,4 +1,3 @@
-
 {% extends "accounts/base.html" %}
 
 {% block title %}Organizer Dashboard | Campus Events{% endblock %}
@@ -37,7 +36,10 @@
                     <p class="text-secondary">
                         Create a new workshop, seminar or university event.
                     </p>
-                    <span class="text-success fw-semibold">Coming soon</span>
+                    <a href="{% url 'event_create' %}"
+                        class="btn btn-primary mt-2">
+                        Create New Event
+                    </a>
                 </div>
             </div>
         </div>
@@ -50,7 +52,10 @@
                     <p class="text-secondary">
                         Edit, cancel and monitor your organized events.
                     </p>
-                    <span class="text-success fw-semibold">Coming soon</span>
+                    <a href="{% url 'organizer_event_list' %}"
+                        class="btn btn-primary mt-2">
+                        Manage My Events
+                    </a>
                 </div>
             </div>
         </div>
