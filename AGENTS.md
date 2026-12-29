@@ -252,6 +252,14 @@ Superuser privileges must not unintentionally bypass application-level restricti
 
 Never rely on hidden buttons or frontend restrictions as the only security mechanism.
 
+### Login Redirect Behavior
+
+After successful authentication, users must be redirected to their role-specific dashboard.
+
+The login flow must not allow a `next` parameter to override this application requirement.
+
+Automated tests must verify the expected redirect behavior for Student, Organizer, and Administrator accounts.
+
 ### Login Rate Limiting
 
 Use Django Axes to protect authentication endpoints against repeated failed login attempts.
@@ -281,6 +289,8 @@ When using the project's Docker environment, run tests inside the application co
 ```bash
 docker exec campus_events_web python manage.py test
 ```
+
+The PostgreSQL database container must be running and accessible to the application container.
 
 Tests must cover:
 
@@ -369,6 +379,8 @@ Tests must run on every push and pull request targeting the `main` branch.
 The CI environment must use PostgreSQL for concurrency-sensitive tests.
 
 Do not report CI verification as successful unless the corresponding workflow has actually completed successfully.
+
+A successful CI run must be associated with its exact commit SHA. Documentation-only commits must not be described as CI-verified unless their corresponding workflow has completed successfully.
 
 ## 13. Documentation
 

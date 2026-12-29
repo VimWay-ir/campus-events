@@ -395,14 +395,15 @@ Create a GitHub Actions workflow that runs the Django test suite against Postgre
 
 The workflow was reviewed for its PostgreSQL service, Python environment, dependency installation, database configuration, and test command.
 
-**Historical verification:**
+**Verification result:**
 
-An earlier recorded CI result reported:
+- Workflow: Django CI
+- Result: Successful
+- Latest verified code commit: `f0e6419`
 
-- Tests passed: 38
-- Failures: 0
+The successful workflow is associated with commit `f0e6419`.
 
-This result must not be confused with the latest local test execution. The latest remote workflow result should be checked again before final submission.
+A later commit, `09cd7e9`, contains documentation, `.gitignore`, and mobile screenshot changes. It must not be described as CI-verified unless its corresponding workflow has independently completed successfully.
 
 ### P-018 — Service-Layer Validation and Historical Registration Improvements
 
@@ -473,7 +474,7 @@ Integrate Django Axes into the Django authentication system. Configure a five-at
 - Updated `requirements.txt`.
 - Updated `config/settings.py`.
 - Django Axes integration.
-- Related authentication and regression verification.
+- Related authentication and regression tests.
 
 **Human review:**
 
@@ -483,13 +484,13 @@ The selected configuration uses the combination of username and IP address for l
 
 - Django Axes migrations applied locally.
 - Local lockout behavior tested.
-- Full local test suite passed with 58 tests.
+- The full local test suite at that stage passed with 58 tests.
 - Changes committed and pushed.
 - Render deployment completed.
 - Production migration logs confirmed Axes migrations were applied.
 - Successful administrator login was verified after deployment.
 
-Production lockout behavior itself remains a separate final verification item.
+Production lockout behavior itself was not independently tested. The 58-test result is historical and was superseded by the later 59-test result.
 
 ### P-021 — Production Security Configuration
 
@@ -522,15 +523,16 @@ These checks do not constitute a complete independent penetration test or securi
 
 ### P-022 — Production Database Backup and Restore Verification
 
-**Objective:** Verify that a PostgreSQL backup can be inspected and restored into a separate database.
+**Objective:** Create a fresh production PostgreSQL backup and verify that it can be restored into a separate database.
 
 **Prompt summary:**
 
-Inspect an existing PostgreSQL custom-format backup, verify archive contents, restore it into an isolated test database, inspect restored tables and records, and remove the temporary database after verification.
+Create a PostgreSQL custom-format backup from the production database without using Render Shell. Transfer the backup to the local environment, inspect its archive contents, restore it into an isolated test database, inspect restored tables and records, and remove the temporary database after verification.
 
 **AI-assisted output:**
 
-- Backup inspection procedure.
+- Production backup procedure using PostgreSQL tools inside the local Docker environment.
+- Archive inspection procedure.
 - Restore verification procedure.
 - `.gitignore` update for the production backup file.
 
@@ -540,14 +542,83 @@ The backup was handled as sensitive data and excluded from Git. The restore was 
 
 **Verification result:**
 
-- PostgreSQL custom-format archive inspected successfully.
-- Archive contents included tables, data, sequences, constraints, indexes, and foreign keys.
-- Restore into a separate test database completed successfully.
-- Restored tables and migration history were inspected.
-- Temporary restore database was removed.
-- Backup file was excluded through `.gitignore`.
+- A fresh production backup was created after the latest production code deployment.
+- PostgreSQL custom-format archive created successfully.
+- Archive contents inspected successfully using `pg_restore --list`.
+- Archive included tables, data, sequences, constraints, indexes, and foreign keys.
+- Django Axes tables and their data were included in the archive.
+- Backup transferred successfully from the Docker database container to the local Windows project directory.
+- Restore into a separate local test database completed successfully.
+- Restored tables and selected record counts were inspected.
+- Temporary restore database was removed after verification.
+- Backup file was excluded through `.gitignore` and verified with `git check-ignore`.
 
-The verified backup is a historical snapshot. A fresh backup after the final production deployment is still required.
+The production backup is sensitive and must remain outside version control.
+
+### P-023 — Role-Specific Login Redirect
+
+**Objective:** Ensure that successful authentication always redirects users to their role-specific dashboard.
+
+**Prompt summary:**
+
+Review the login flow and ensure that Student, Organizer, and Administrator accounts are redirected to their application dashboard after successful authentication. Prevent a `next` query parameter from overriding this application requirement. Add automated tests for all three roles.
+
+**AI-assisted output:**
+
+- `accounts/views.py`
+- `accounts/urls.py`
+- `accounts/test_views.py`
+
+**Human review and corrections:**
+
+A dedicated `DashboardLoginView` was introduced. Its `get_success_url()` method returns the URL for the role-aware dashboard.
+
+The login route was connected to this view, and redirect tests were added for Student, Organizer, and Administrator accounts using a `next=/events/` parameter.
+
+A syntax error in an import statement was discovered during the first deployment attempt. The trailing invalid character was removed, and the correction was committed separately.
+
+**Verification result:**
+
+- Login redirect tests added for all three roles.
+- Corrective commit: `f0e6419`.
+- GitHub Actions workflow for `f0e6419`: Successful.
+- Render deployment for `f0e6419`: Live.
+- Production administrator login manually tested.
+- Successful login redirected to the administrator dashboard rather than the supplied `next` destination.
+- Docker application container rebuilt successfully.
+- `python manage.py check` completed without reported issues inside the application container.
+- Full Docker-based test suite passed with 59 tests.
+
+### P-024 — Mobile Screenshot and Git Ignore Review
+
+**Objective:** Capture an initial mobile interface screenshot and ensure local or sensitive files are excluded from version control.
+
+**Prompt summary:**
+
+Review the event listing in a mobile-sized browser viewport. Save a representative screenshot for project documentation. Inspect `.gitignore` to ensure that environment files, local databases, production backups, and temporary files are not committed.
+
+**AI-assisted output:**
+
+- `docs/screenshots/mobile-events-list.png`
+- `.gitignore`
+
+**Human review:**
+
+The Upcoming Events page was inspected in Chrome DevTools at a viewport size of 390 × 844.
+
+The screenshot was saved as project documentation. The `.gitignore` configuration was updated and checked to ensure that sensitive production backups and local development files were excluded.
+
+**Verification result:**
+
+- Event listing visually inspected at 390 × 844.
+- No horizontal overflow was observed in the inspected view.
+- Screenshot saved and committed.
+- Production backup exclusion verified using `git check-ignore`.
+- Commit: `09cd7e9`.
+- Changes pushed successfully to the `main` branch.
+- Working tree reported clean after the commit.
+
+The mobile review covers the inspected event listing only. It does not establish that every page or dashboard has been fully tested on mobile.
 
 ## 5. Human Review and Verification Policy
 
@@ -577,15 +648,16 @@ AI-generated code must never be accepted solely because it appears plausible or 
 | Automatic promotion | Verify cancellation and promotion behavior |
 | Event cancellation | Historical registration records preserved |
 | Organizer ownership | Server-side ownership enforcement |
-| Automated tests | Re-run the full suite and record the latest result |
+| Automated tests | Latest local full-suite result: 59 tests passed |
 | PostgreSQL concurrency | Verify actual concurrent behavior with suitable tests |
-| GitHub Actions | Check the latest remote workflow result |
+| GitHub Actions | Latest independently verified successful workflow: `f0e6419`; check later workflow results before claiming newer verification |
 | Security | Final security review and production configuration |
-| Login rate limiting | Verify production lockout behavior if safe to do so |
+| Login rate limiting | Production lockout behavior has not been independently verified |
 | User interface | Verify student, organizer, and admin workflows |
+| Mobile interface | Initial event-listing review completed at 390 × 844; other pages remain outside that review |
 | Event details | Verify remaining capacity and current user's registration status and waitlist position |
 | Demo accounts | Provide verified test account instructions without exposing production credentials |
-| Backup | Create and verify a fresh backup after final deployment |
+| Backup | Fresh production backup created and restored successfully in a separate local test database |
 | Backup security | Keep production backups outside version control |
 | Deployment | Public application and production smoke tests |
 | Traceability | Map each instructor requirement to implementation and test evidence |
@@ -641,28 +713,49 @@ At this documentation stage:
 - Docker Compose local execution has been verified.
 - Gunicorn startup and local HTTP response have been verified.
 - A public Render deployment is available.
-- A PostgreSQL backup has been successfully restored into an isolated test database.
+- A fresh production PostgreSQL backup has been created and successfully restored into an isolated local test database.
 - A GitHub Actions workflow has been added to the repository.
+- Role-specific login redirection has been implemented and manually verified for the production administrator account.
+- An initial mobile screenshot of the event listing has been added to project documentation.
 
-**Latest recorded local test result:**
+**Latest local test result:**
 
-- Tests passed: 58
+- Tests discovered: 59
+- Tests passed: 59
 - Failures: 0
 - Environment: Docker application container with PostgreSQL
+- Command: `docker exec campus_events_web python manage.py test`
 
-This result applies to the recorded execution. The complete test suite must be executed again after subsequent code changes before final submission.
+**Latest independently verified CI result:**
+
+- Workflow: Django CI
+- Result: Successful
+- Verified code commit: `f0e6419`
+
+**Latest production code deployment verified:**
+
+- Commit: `f0e6419`
+- Render status: Live
+
+**Latest repository commit:**
+
+- Commit: `09cd7e9`
+- Changes: Mobile screenshot and `.gitignore` updates.
+- Push: Successful.
+- Working tree: Clean after commit.
+
+The repository commit `09cd7e9` must not be described as CI-verified unless its corresponding workflow has independently completed successfully.
 
 **Remaining verification and preparation items:**
 
-- Latest remote GitHub Actions result.
-- Actual PostgreSQL concurrency verification.
-- Final UI and acceptance-criteria review.
-- Completion of demo account documentation.
-- Final requirements traceability review.
-- Production login rate-limiting verification.
-- Fresh production backup after final deployment.
-- Final production smoke tests.
-- Submission materials and required demonstration video, if applicable.
+- Check the latest remote GitHub Actions result.
+- Complete actual PostgreSQL concurrency verification with suitable concurrent tests.
+- Complete final UI and acceptance-criteria review.
+- Complete the requirements traceability review.
+- Verify production login rate-limiting behavior if it can be tested safely.
+- Complete final production smoke tests.
+- Finalize demo account instructions without exposing production credentials.
+- Prepare submission materials and the required demonstration video, if applicable.
 
 The presence of a design document does not imply that its corresponding functionality has been implemented. Likewise, local verification does not imply successful public deployment.
 

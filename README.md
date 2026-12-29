@@ -12,7 +12,7 @@ The platform provides dedicated experiences for students, event organizers, and 
 
 The application includes authentication, role-based access control, event management, student registration, waiting-list management, security protections, and automated testing.
 
-The latest locally verified test suite contains **58 passing tests**.
+The latest locally verified test suite contains **59 passing tests**.
 
 **Production deployment:** [Campus Events](https://campus-events-352i.onrender.com)
 
@@ -32,6 +32,7 @@ The latest locally verified test suite contains **58 passing tests**.
 - Apply login rate limiting using Django Axes.
 - Configure secure cookies, HTTPS redirection, security headers, and HTTP Strict Transport Security (HSTS).
 - Run automated tests locally and through GitHub Actions.
+- Redirect users to their role-specific dashboard after successful login.
 
 ## User Roles
 
@@ -96,9 +97,11 @@ The project is organized into three main Django applications:
 
 PostgreSQL is used as the primary relational database.
 
-Critical registration operations use database transactions and row-level locking through `select_for_update()` to prevent concurrent requests from exceeding event capacity.
+Critical registration operations use database transactions and row-level locking through `select_for_update()` to help prevent concurrent requests from exceeding event capacity.
 
 Database constraints also enforce important integrity requirements, including unique active registrations and valid event capacity.
+
+Concurrency correctness must be assessed through appropriate PostgreSQL-backed transaction and concurrent-execution tests. The use of transactions and row-level locking alone does not establish that every concurrent scenario has been verified.
 
 ### Performance Optimization
 
@@ -149,6 +152,8 @@ Django Axes is configured with the following policy:
 | Lockout HTTP status | 429 |
 
 The lockout mechanism has been tested locally. Its migrations have also been successfully applied in the production environment.
+
+Production administrator login was verified after deployment. Production lockout behavior has not been independently tested.
 
 ## Getting Started
 
@@ -228,25 +233,13 @@ This stops and removes the containers while preserving the PostgreSQL database v
 
 To remove containers without deleting database data, do not use the `-v` option.
 
-## Demo Accounts
-
-The following accounts are intended for demonstration and evaluation.
-
-| Role | Username | Password |
-|---|---|---|
-| Student | `[Add student username]` | `[Add student password]` |
-| Organizer | `[Add organizer username]` | `[Add organizer password]` |
-| Administrator | `[Add admin username]` | `[Add admin password]` |
-
-Replace these placeholders with dedicated demonstration-account credentials before submitting the project.
-
-Do not publish personal accounts or production credentials in this section.
-
 ## Quality Assurance
 
 Automated testing is used to verify the correctness, reliability, and security of the application.
 
 ### Test Coverage
+
+The latest verified test suite contains **59 passing tests**.
 
 The test suite covers:
 
@@ -262,6 +255,8 @@ The test suite covers:
 - Service-layer business logic.
 - Database query performance.
 - Login rate-limiting configuration and behavior.
+
+PostgreSQL is used for database-backed testing. Concurrency-sensitive behavior requires appropriate transaction-aware PostgreSQL tests and must not be inferred solely from ordinary test-suite success.
 
 ### Running Tests
 
@@ -284,8 +279,10 @@ python manage.py test
 **Latest verified local test suite:**
 
 - Test framework: Django Test Framework
-- Tests passed: 58
+- Tests discovered: 59
+- Tests passed: 59
 - Tests failed: 0
+- Environment: Docker application container with PostgreSQL
 - Result: Successful
 
 ### Continuous Integration
@@ -299,14 +296,13 @@ The CI workflow performs:
 3. Django system checks.
 4. Automated test execution using PostgreSQL.
 
-**Last separately verified CI result:**
+**Latest independently verified CI result:**
 
 - Workflow: Django CI
-- Tests passed: 38
-- Tests failed: 0
 - Result: Successful
+- Verified code commit: `f0e6419`
 
-The local test count and the last verified CI test count are reported separately because they refer to different verification runs.
+The latest repository commit is `09cd7e9`, which contains the mobile screenshot and `.gitignore` updates. It does not change application code. Its corresponding CI result must be checked independently before claiming that this commit has passed CI.
 
 ## Backup and Recovery
 
@@ -318,11 +314,11 @@ The backup process was verified through:
 - Transfer of the backup file to the local development machine.
 - Archive inspection using `pg_restore --list`.
 - Successful restoration into a separate test database.
-- Verification of restored tables, records, and migration history.
+- Verification of restored tables and available records.
 
 The restoration test was performed on a separate local database without modifying the production database.
 
-A fresh backup should be created after the final production deployment.
+A fresh production backup was successfully created after the latest production code deployment, and its restoration was verified in a separate local test database.
 
 Production backup files and database credentials must never be committed to the repository.
 
