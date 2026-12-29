@@ -130,3 +130,28 @@ class DashboardTests(TestCase):
             response,
             reverse("dashboard"),
         )
+
+    def test_login_redirects_all_roles_to_their_dashboard(self):
+        users = [
+            self.student,
+            self.organizer,
+            self.admin,
+        ]
+
+        for user in users:
+            with self.subTest(role=user.role):
+                response = self.client.post(
+                    reverse("login"),
+                    {
+                        "username": user.username,
+                        "password": "TestPass123!",
+                        "next": "/events/",
+                    },
+                )
+
+                self.assertRedirects(
+                    response,
+                    reverse("dashboard"),
+                )
+
+                self.client.logout()
