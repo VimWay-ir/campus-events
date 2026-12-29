@@ -1,774 +1,687 @@
-# AI-Assisted Development Log — Campus Events
+# AI-Assisted Development Log --- Campus Events
 
-## 1. Purpose
+## 1. Purpose and Disclosure
 
-This document records the use of AI-assisted development tools throughout the Campus Events project.
+This document records significant AI-assisted development activities for
+Campus Events. It summarizes objectives, prompts, generated or modified
+artifacts, human review, corrections, and verification evidence.
 
-It provides transparency about:
+The prompt descriptions are faithful summaries of the work performed and
+are not necessarily verbatim transcripts of every conversation.
 
-- The objectives of AI-assisted tasks.
-- The prompts and instructions used.
-- The generated or modified artifacts.
-- Human review and engineering decisions.
-- Corrections made during development.
-- Verification methods and observed results.
-
-AI tools are used as development assistants. They do not replace engineering judgment, requirements analysis, testing, security review, or responsibility for the final software.
-
-The prompt descriptions in this document are faithful summaries of the work performed. They are not necessarily verbatim copies of every original conversation.
+AI tools supported the developer; they did not replace requirements
+analysis, engineering judgment, testing, security review, or
+responsibility for the final software. The developer reviewed and
+accepted changes and remains responsible for the submitted application.
 
 ## 2. AI-Assisted Development Principles
 
-The following principles govern AI usage in this project:
+1.  The instructor's specification is the primary source of truth.
+2.  AI-generated output must be reviewed before acceptance.
+3.  Architectural decisions require technical justification.
+4.  Generated code must be tested before integration.
+5.  Security-sensitive changes require additional review.
+6.  Tools must not invent implementation or test results.
+7.  Incorrect or unsuitable suggestions must be corrected.
+8.  Verification claims must match observed evidence.
+9.  The developer retains responsibility for the final system.
 
-1. Requirements and instructor instructions are the primary source of truth.
-2. AI-generated content must be reviewed before acceptance.
-3. Architectural decisions must have a technical rationale.
-4. Generated code must be tested before integration.
-5. Security-sensitive code requires additional review.
-6. AI must not invent implementation or testing results.
-7. Failed or incorrect suggestions must be corrected and documented.
-8. Final responsibility for the software remains with the development team.
+## 3. Tools
 
-## 3. AI and Development Tools
+  -----------------------------------------------------------------------
+  Tool                                Role in the workflow
+  ----------------------------------- -----------------------------------
+  ChatGPT                             Requirements analysis, architecture
+                                      and documentation assistance, code
+                                      guidance, debugging, and review.
 
-| Tool | Purpose |
-|---|---|
-| ChatGPT | Requirements analysis, architecture design, documentation, code assistance, debugging, and review |
-| Windsurf | AI-assisted development within the local code editor, if used for the recorded implementation tasks |
-| Git | Version control and change history |
-| GitHub | Source control hosting and collaboration |
-| GitHub Actions | Automated repository verification |
+  Windsurf                            AI-assisted development in the
+                                      local editor, where used for the
+                                      recorded tasks.
 
-Only tools actually used during the project should be represented as used tools. Tools merely considered or planned must not be presented as completed project contributions.
+  Git                                 Version control and change history.
+
+  GitHub                              Source hosting and collaboration.
+
+  GitHub Actions                      Automated repository verification.
+
+  Docker / Docker Compose             Reproducible local application and
+                                      PostgreSQL environment.
+  -----------------------------------------------------------------------
+
+Only tools actually used for a particular task should be represented as
+having contributed to that task. Tools merely considered or planned are
+not evidence of completed work.
 
 ## 4. Prompt and Decision Log
 
-The following entries summarize key AI-assisted activities. They describe the work performed and its verification history, rather than claiming that every generated suggestion was accepted unchanged.
+### P-001 --- Assignment Analysis
 
-### P-001 — Assignment Analysis
+**Objective:** Understand the instructor's specification and identify
+mandatory deliverables.
 
-**Objective:** Understand the instructor's project specification and identify mandatory deliverables.
+**Prompt summary:** Analyze the supplied Campus Events assignment.
+Extract functional and non-functional requirements, actors, business
+rules, architecture, testing, deployment, documentation, grading
+criteria, and submission requirements. Separate mandatory requirements
+from optional enhancements.
 
-**Prompt summary:**
+**AI-assisted output:** Requirements analysis, role breakdown, R1--R7
+identification, and an implementation/submission checklist.
 
-Analyze the supplied Campus Events assignment document. Extract all functional requirements, user roles, business rules, architectural requirements, testing obligations, deployment requirements, documentation requirements, and grading criteria. Distinguish mandatory requirements from optional enhancements.
+**Human review:** The original assignment remains authoritative wherever
+a conflict occurs.
 
-**AI-assisted output:**
+**Verification:** Requirements were used as the baseline for project
+planning and documentation.
 
-- Assignment requirements analysis.
-- Functional and non-functional requirement identification.
-- Role and permission breakdown.
-- Identification of business rules R1–R7.
-- Implementation and submission checklist.
+### P-002 --- README Design
 
-**Human review:**
+**Objective:** Create a professional project overview.
 
-The requirements were used as the baseline for subsequent project documentation. The assignment document remains authoritative where a conflict occurs.
+**Prompt summary:** Prepare a GitHub README describing the product,
+features, roles, technology stack, architecture, setup, testing,
+deployment, and project status.
 
-**Verification:** Requirements must be checked against the original assignment before final submission.
+**Output:** `README.md`.
 
-### P-002 — README Design
+**Human review:** Claims about implementation, test counts, CI, and
+deployment were revised to distinguish current evidence from historical
+results.
 
-**Objective:** Create a professional GitHub project overview.
+**Verification:** Repository presence and Markdown content are reviewed
+against the implementation.
 
-**Prompt summary:**
+### P-003 --- AI Coding Instructions
 
-Design a README for Campus Events using professional open-source project documentation practices. Include project purpose, core features, technology stack, architecture overview, setup guidance, and project status.
+**Objective:** Define engineering rules for AI-assisted changes.
 
-**AI-assisted output:**
+**Prompt summary:** Document architecture, layer responsibilities,
+business-rule ownership, database access, tests, security, and coding
+standards.
 
-- `README.md`
+**Output:** `AGENTS.md`.
 
-**Human review:**
+**Human review:** The guidelines were aligned with the project's actual
+Django, PostgreSQL, Docker, CI, and security approach.
 
-The README structure and content were refined to balance completeness and readability. Implementation status, technology descriptions, test results, and deployment claims must match the actual project state.
+**Verification:** Guidelines are intended to be checked against the
+source code during future changes.
 
-**Verification:** Repository presence, rendered Markdown, and setup instructions must be checked against the final implementation.
+### P-004 --- Software Requirements Specification
 
-### P-003 — AI Coding Instructions
+**Objective:** Convert assignment requirements into a structured
+specification.
 
-**Objective:** Define engineering rules for AI coding agents.
+**Prompt summary:** Define actors, functional and non-functional
+requirements, business rules, acceptance expectations, and scope
+boundaries.
 
-**Prompt summary:**
+**Output:** `SRS.md`.
 
-Create root-level AI development instructions defining the project architecture, layer responsibilities, business-rule ownership, database-access restrictions, testing expectations, security requirements, and coding standards.
+**Human review:** The specification was treated as a working engineering
+artifact, subordinate to the original assignment.
 
-**AI-assisted output:**
+**Verification:** Requirements require reconciliation with implemented
+behavior and the instructor's document.
 
-- `AGENTS.md`
+### P-005 --- Business Rules Formalization
 
-**Human review:**
+**Objective:** Define R1--R7 precisely.
 
-The instructions establish service-layer ownership of R1–R7 and prohibit business workflows in views and templates. They were subsequently updated to reflect the project's actual technology stack, testing environment, and security controls.
+**Prompt summary:** Formalize preconditions, expected behavior,
+invariants, edge cases, transaction needs, and test scenarios for
+capacity, waiting list, promotion, duplicate prevention, past-event
+restrictions, capacity reduction, and cancelled-event history.
 
-**Verification:** The instructions must remain consistent with the actual source code.
+**Output:** Business-rule definitions and implementation/test guidance.
 
-### P-004 — Software Requirements Specification
+**Human review:** The rules were separated into explicit behaviors for
+service implementation and regression testing.
 
-**Objective:** Transform assignment requirements into a structured software specification.
+**Verification:** Each rule has corresponding automated test coverage in
+the project test suite.
 
-**Prompt summary:**
+### P-006 --- Acceptance Criteria
 
-Produce a Software Requirements Specification for Campus Events, including actors, functional requirements, non-functional requirements, business rules, acceptance expectations, and scope boundaries.
+**Objective:** Define measurable acceptance conditions.
 
-**AI-assisted output:**
+**Prompt summary:** Convert requirements and business rules into
+identifiable acceptance criteria covering normal cases, invalid inputs,
+authorization failures, concurrency, and deployment expectations.
 
-- `SRS.md`
+**Output:** `ACCEPTANCE_CRITERIA.md` (where maintained in the
+repository).
 
-**Human review:**
+**Human review:** Planned criteria were distinguished from verified
+outcomes.
 
-The specification covers the required roles, authentication, event management, registration, waiting list, participant lists, and interface requirements.
+**Verification:** Acceptance criteria should be mapped to implementation
+and evidence before final submission.
 
-**Verification:** The specification must be reconciled with the instructor's requirements and implemented functionality.
+### P-007 --- Requirements Traceability
 
-### P-005 — Business Rules Formalization
+**Objective:** Connect assignment requirements to implementation and
+tests.
 
-**Objective:** Define the seven mandatory business rules precisely.
+**Prompt summary:** Prepare a traceability matrix linking instructor
+requirements, business rules, architecture, acceptance criteria, and
+automated tests. Do not mark unimplemented items as verified.
 
-**Prompt summary:**
+**Output:** `TRACEABILITY_MATRIX.md` (where maintained in the
+repository).
 
-Formalize R1–R7 with preconditions, expected behavior, invariants, edge cases, transaction requirements, and test scenarios. Identify concurrency risks in registration and cancellation operations.
+**Human review:** Implementation status and verification status were
+treated as separate fields.
 
-**AI-assisted output:**
+**Verification:** The matrix requires final reconciliation with the
+assignment and current test suite.
 
-- `BUSINESS_RULES.md`
+### P-008 --- Architecture Design
 
-**Human review:**
+**Objective:** Establish a maintainable application architecture.
 
-The rules were separated into explicit behaviors to support implementation and automated verification.
+**Prompt summary:** Design a modular Django architecture with
+presentation, services, selectors, models, and infrastructure
+responsibilities. Define domain entities, authorization boundaries,
+transaction handling, concurrency control, and project structure.
 
-**Verification:** Business-rule correctness must be demonstrated through service implementation and automated tests.
+**Output:** Architecture decisions and project-structure guidance.
 
-### P-006 — Acceptance Criteria
+**Human review:** The application uses a modular monolith, PostgreSQL, a
+custom Django user model, and event-level locking for relevant
+capacity-sensitive operations. Event cancellation was distinguished from
+a student's registration cancellation so historical registration records
+can be preserved.
 
-**Objective:** Define measurable conditions for feature acceptance.
+**Verification:** The design was compared with the implemented Django
+applications and layers.
 
-**Prompt summary:**
+### P-009 --- Testing Strategy
 
-Convert the project requirements and business rules into uniquely identified acceptance criteria. Include normal cases, invalid cases, authorization failures, concurrency conditions, and deployment expectations.
+**Objective:** Plan automated verification.
 
-**AI-assisted output:**
+**Prompt summary:** Cover R1--R7, authentication, role restrictions,
+ownership, selectors, integration workflows, PostgreSQL concurrency, and
+GitHub Actions.
 
-- `ACCEPTANCE_CRITERIA.md`
+**Output:** Test plan and test-development guidance.
 
-**Human review:**
+**Human review:** PostgreSQL was selected for concurrency verification
+because the application uses database row-level locking.
 
-Acceptance criteria were organized to support implementation review and testing.
+**Verification:** The full suite is executed in the Docker application
+environment against PostgreSQL. The latest observed full-suite result is
+recorded in Section 5.
 
-**Verification:** Each criterion must be linked to implementation and actual test evidence.
+### P-010 --- Security Specification
 
-### P-007 — Requirements Traceability
+**Objective:** Define security controls and review scenarios.
 
-**Objective:** Establish traceability from assignment requirements to implementation and tests.
+**Prompt summary:** Review authentication, authorization, role
+escalation, object-level access, input validation, injection risks, XSS,
+CSRF, secrets, secure deployment, and security tests.
 
-**Prompt summary:**
+**Output:** Security review guidance and security-related implementation
+tasks.
 
-Create a requirements traceability matrix connecting instructor requirements, SRS identifiers, business rules, architectural components, acceptance criteria, and planned automated tests. Do not mark unimplemented items as verified.
+**Human review:** Server-side role checks, organizer ownership, and
+separation of application roles from Django administrative flags were
+emphasized.
 
-**AI-assisted output:**
+**Verification:** Specific controls were reviewed and tested as
+described in the project documentation. This does not constitute a
+complete independent penetration test.
 
-- `TRACEABILITY_MATRIX.md`
+### P-011 --- Deployment Strategy
 
-**Human review:**
+**Objective:** Establish local and production deployment procedures.
 
-Implementation and verification status were explicitly distinguished.
+**Prompt summary:** Plan deployment of a Django/PostgreSQL application
+using Docker Compose locally and Render in production. Address
+environment variables, migrations, static files, sample accounts, CI,
+smoke tests, and security.
 
-**Verification:** The matrix must be updated as implementation and test evidence become available.
+**Output:** Deployment guidance and configuration changes.
 
-### P-008 — Architecture Design
+**Human review:** Docker Compose is used for local development and
+Render for public hosting.
 
-**Objective:** Define the application architecture before implementation.
+**Verification:** Local container execution and public application
+availability were checked. A public URL being reachable does not by
+itself prove that every repository commit has been deployed.
 
-**Prompt summary:**
+### P-012 --- Django Application Implementation
 
-Design a modular Django architecture with clear separation between presentation, services, selectors, models, and infrastructure. Define domain entities, authorization boundaries, transaction handling, concurrency control, and project structure.
+**Objective:** Implement the core application.
 
-**AI-assisted output:**
+**Prompt summary:** Build the accounts, events, and registrations
+modules while separating models, views, forms, services, and selectors.
 
-- `ARCHITECTURE.md`
+**Output:** Custom user and role model, event and registration models,
+forms, views, URLs, selectors, services, templates, and tests.
 
-**Human review:**
+**Human review:** Implementation was reviewed against requirements and
+architectural responsibilities.
 
-The design uses a modular monolith, PostgreSQL, a custom Django User model, and event-level locking for capacity-sensitive operations.
+**Verification:** Application checks and automated tests were run during
+development.
 
-A key domain distinction was established: event cancellation is separate from student registration cancellation. Historical registration records must remain available.
+### P-013 --- Registration Services and Business Rules
 
-**Verification:** Architecture decisions were compared with the implemented application structure.
+**Objective:** Implement registration, cancellation, capacity, and
+waiting-list behavior.
 
-### P-009 — Testing Strategy
+**Prompt summary:** Implement R1--R7 in the Service Layer. Use
+transactions and event-level locking for capacity-sensitive operations.
+Preserve registration history and promote waiting-list participants in
+deterministic FIFO order.
 
-**Objective:** Plan comprehensive automated testing.
+**Output:** Registration and event service functions and associated
+tests.
 
-**Prompt summary:**
+**Human review:** Event-first locking was used for relevant operations.
+Confirmed, waitlisted, and cancelled states were treated distinctly.
 
-Develop a testing strategy covering R1–R7, authentication, role-based authorization, organizer ownership, selectors, integration workflows, PostgreSQL concurrency, and GitHub Actions.
+**Verification:** Automated tests cover the business rules.
+PostgreSQL-backed transaction-aware tests are used for
+concurrency-sensitive scenarios; passing tests support the tested
+scenarios rather than proving the absence of all possible races.
 
-**AI-assisted output:**
+### P-014 --- Authentication, Authorization, and User Interface
 
-- `TESTING_STRATEGY.md`
+**Objective:** Implement role-based access and primary workflows.
 
-**Human review:**
+**Prompt summary:** Implement authentication, role-specific dashboards,
+event discovery, organizer workflows, participant lists, and student
+registration views. Enforce permissions on the server.
 
-PostgreSQL was selected for concurrency verification because the application uses database row-level locking.
+**Output:** Account and dashboard workflows, event and registration
+views, templates, navigation, and permission tests.
 
-**Verification:** The implemented test suite was executed against PostgreSQL. Test results are recorded separately from planned test coverage.
+**Human review:** Role and ownership checks were reviewed as server-side
+responsibilities. Superuser behavior and role-specific dashboard routing
+were also reviewed.
 
-### P-010 — Security Specification
+**Verification:** Automated tests and manual browser checks were used
+for authentication, navigation, and access restrictions.
 
-**Objective:** Define security controls and security test scenarios.
+### P-015 --- Initial Automated Testing and Regression Verification
 
-**Prompt summary:**
+**Objective:** Build and improve automated regression coverage.
 
-Prepare a security specification covering authentication, authorization, role escalation, object-level access, input validation, SQL injection, XSS, CSRF, secrets, secure deployment, logging, and security testing.
+**Prompt summary:** Review business-rule coverage, authentication, role
+restrictions, ownership, selectors, and PostgreSQL concurrency. Execute
+the full suite and investigate failures.
 
-**AI-assisted output:**
+**Output:** Test modules and business-rule, integration, and regression
+test cases.
 
-- `SECURITY.md`
+**Human review:** Failures and implementation behavior were investigated
+before accepting changes.
 
-**Human review:**
+**Historical verification:** An earlier full-suite execution passed 38
+tests. This is a historical result and is not the current test count.
 
-The specification emphasizes server-side authorization, organizer ownership validation, and separation of application roles from Django administrative flags.
-
-**Verification:** Security controls require implementation review and automated verification. The existence of this document alone does not establish a complete security audit.
-
-### P-011 — Deployment Strategy
-
-**Objective:** Define reproducible local and production deployment procedures.
-
-**Prompt summary:**
-
-Design a deployment strategy for a Django and PostgreSQL application using Docker Compose locally and a suitable hosting provider in production. Include environment variables, migrations, static files, sample accounts, CI, smoke tests, and deployment security.
-
-**AI-assisted output:**
-
-- `DEPLOYMENT.md`
-
-**Human review:**
-
-The deployment strategy was refined around Docker Compose for local development and Render for public production hosting.
-
-**Verification:** Local containerized execution and a public Render deployment were subsequently verified. Final production smoke tests remain part of the submission checklist.
-
-### P-012 — Django Application Implementation
-
-**Objective:** Implement the core Campus Events application using the documented architecture.
-
-**Prompt summary:**
-
-Implement the Django application with separate accounts, events, and registrations modules. Follow the modular architecture and keep models, views, forms, services, and selectors responsible for distinct concerns.
-
-**AI-assisted output:**
-
-- Custom user and role model.
-- Event and registration models.
-- Application forms, views, URLs, and selectors.
-- Role-specific application workflows.
-- Service-layer business operations.
-
-**Human review:**
-
-The implementation was developed and reviewed against the documented requirements. Architectural responsibilities were kept separate, with business operations handled by service functions.
-
-**Verification:** Application checks and automated tests were executed during development.
-
-### P-013 — Registration Services and Business Rules
-
-**Objective:** Implement registration, cancellation, capacity management, and waitlist behavior.
-
-**Prompt summary:**
-
-Implement R1–R7 in the service layer. Use database transactions and event-level row locking for capacity-sensitive operations. Preserve registration history and promote waitlisted students in deterministic FIFO order.
-
-**AI-assisted output:**
-
-- `registrations/services.py`
-- `events/services.py`
-- Related service and integration tests.
-
-**Human review:**
-
-The implementation uses an event-first locking order for relevant registration operations. Confirmed registrations, waitlisted registrations, and cancelled registrations are treated as distinct states.
-
-Further service-layer work addressed capacity reduction and historical registration visibility.
-
-**Verification:** Automated tests cover the business rules. PostgreSQL is used as the project's primary database and test environment. Actual concurrent execution behavior must be assessed separately from ordinary transaction-based tests.
-
-### P-014 — Authentication, Authorization, and User Interface
-
-**Objective:** Implement role-based access and the principal user workflows.
-
-**Prompt summary:**
-
-Review and implement authentication, role-specific dashboards, event discovery, organizer workflows, participant lists, and student registration views. Enforce permissions on the server side.
-
-**AI-assisted output:**
-
-- Account and dashboard workflows.
-- Event listing and organizer views.
-- Student registration views.
-- Related templates and navigation updates.
-- Role and permission tests.
-
-**Human review:**
-
-Role checks and ownership checks were reviewed as server-side responsibilities. Superuser behavior and role-specific dashboard routing were also reviewed.
-
-**Verification:** Authentication and authorization tests were included in the automated suite. Dashboard navigation and access restrictions were manually checked in the browser.
-
-### P-015 — Initial Automated Testing and Regression Verification
-
-**Objective:** Verify application behavior through automated tests.
-
-**Prompt summary:**
-
-Review the test suite for business-rule coverage, authentication, role restrictions, ownership, selectors, and PostgreSQL concurrency. Execute the complete suite and investigate failures.
-
-**AI-assisted output:**
-
-- Application test modules.
-- Business-rule and integration test cases.
-- Additional regression coverage.
-
-**Human review:**
-
-Test failures and implementation behavior were reviewed before accepting the results.
-
-**Historical verification result:**
-
-An earlier recorded local full-suite execution completed successfully:
-
-- Tests discovered: 38
-- Tests passed: 38
-- Failures: 0
-
-This is a historical result, not the latest project test count.
-
-### P-016 — Docker and Production-Style Local Execution
+### P-016 --- Docker and Production-Style Local Execution
 
 **Objective:** Prepare a reproducible containerized environment.
 
-**Prompt summary:**
+**Prompt summary:** Configure Docker Compose for Django and PostgreSQL,
+environment-based settings, a production-capable WSGI server, and
+static-file handling.
 
-Configure Docker Compose for Django and PostgreSQL. Use environment-based configuration, a production-capable WSGI server, and static-file handling. Verify container health and application responses.
+**Output:** Dockerfile, Docker Compose configuration, `.env.example`,
+dependency updates, and Django settings.
 
-**AI-assisted output:**
+**Human review and corrections:** Gunicorn was configured for
+application serving, WhiteNoise for static assets, and environment
+variables were reviewed to avoid committed secrets.
 
-- `Dockerfile`
-- `docker-compose.yml`
-- `.env.example`
-- Updated `requirements.txt`
-- Updated Django settings.
+**Verification:** The Docker image built, application and database
+containers started, migrations and Django checks were run, Gunicorn
+startup was observed in container logs, and the local HTTP endpoint
+returned the expected response.
 
-**Human review and corrections:**
+### P-017 --- Continuous Integration
 
-- The application container was configured to use Gunicorn rather than Django's development server.
-- WhiteNoise was configured for static-file serving.
-- Static assets were collected during container startup.
-- Environment variables were reviewed to avoid relying on committed secrets.
-- Docker configuration and application startup behavior were checked.
+**Objective:** Automate repository verification.
 
-**Verification result:**
+**Prompt summary:** Configure GitHub Actions to run Django tests against
+PostgreSQL on pushes and pull requests targeting `main`.
 
-- Docker image build completed.
-- PostgreSQL and web containers started.
-- Database migrations were checked.
-- Django system checks completed without reported issues.
-- Gunicorn startup was confirmed in container logs.
-- The local HTTP endpoint returned an expected redirect to the event listing.
+**Output:** `.github/workflows/django-ci.yml`.
 
-This verifies local containerized execution, not public production deployment.
+**Human review:** The workflow was reviewed for PostgreSQL service
+configuration, Python version, dependency installation, database
+settings, and test command.
 
-### P-017 — Continuous Integration
+**Verification history:** An earlier successful CI run was associated
+with commit `f0e6419`. The latest separately verified CI result is
+recorded in Section 5 and must be associated with its exact SHA.
 
-**Objective:** Automate repository verification using GitHub Actions.
+### P-018 --- Service-Layer Validation and Registration History
 
-**Prompt summary:**
+**Objective:** Improve event modification and historical registration
+behavior.
 
-Create a GitHub Actions workflow that runs the Django test suite against PostgreSQL when changes are pushed to the main branch or submitted through a pull request.
+**Prompt summary:** Move event-capacity validation into services,
+prevent capacity reduction below confirmed registrations, promote
+eligible waiting-list participants when capacity becomes available, and
+preserve cancelled registrations in student history.
 
-**AI-assisted output:**
+**Output:** Changes to event services, forms, views, registration
+selectors, and related tests.
 
-- `.github/workflows/django-ci.yml`
+**Human review:** Event modification was handled through a service
+operation with transaction and locking considerations. Student history
+was updated to include cancelled records.
 
-**Human review:**
+**Verification:** Relevant service and view tests passed and were
+included in later full-suite runs.
 
-The workflow was reviewed for its PostgreSQL service, Python environment, dependency installation, database configuration, and test command.
+### P-019 --- Query Performance Optimization
 
-**Verification result:**
+**Objective:** Reduce unnecessary database queries.
 
-- Workflow: Django CI
-- Result: Successful
-- Latest verified code commit: `f0e6419`
+**Prompt summary:** Inspect event and registration selectors for N+1
+query problems. Optimize ORM access using annotations, subqueries,
+`select_related`, and `prefetch_related`. Add query-performance tests.
 
-The successful workflow is associated with commit `f0e6419`.
+**Output:** Selector and view changes and query-performance tests.
 
-A later commit, `09cd7e9`, contains documentation, `.gitignore`, and mobile screenshot changes. It must not be described as CI-verified unless its corresponding workflow has independently completed successfully.
+**Human review:** Related organizer and registration data were retrieved
+more efficiently.
 
-### P-018 — Service-Layer Validation and Historical Registration Improvements
+**Verification:** In the tested event-listing scenario with 10 events,
+the measured query count decreased from 53 to 4. This result applies to
+that scenario only.
 
-**Objective:** Improve event modification and registration-history behavior while preserving business rules.
+### P-020 --- Login Rate Limiting with Django Axes
 
-**Prompt summary:**
+**Objective:** Protect authentication against repeated failed login
+attempts.
 
-Review event capacity modification and student registration-history behavior. Move business validation into services, ensure capacity cannot fall below confirmed registrations, promote eligible waiting-list participants when capacity becomes available, and preserve cancelled registrations in the student's history.
+**Prompt summary:** Integrate Django Axes with a five-attempt limit, a
+30-minute cool-off period, combined username/IP identification,
+successful-login reset behavior, and a lockout response. Add migrations
+and tests.
 
-**AI-assisted output:**
+**Output:** Dependency and settings updates, Axes integration, and
+related tests.
 
-- `events/services.py`
-- `events/views.py`
-- `events/forms.py`
-- `registrations/selectors.py`
-- `registrations/views.py`
-- Related service and view tests.
+**Human review:** A temporary local account was used to verify the
+configured lockout behavior. Temporary test data was removed after
+verification.
 
-**Human review:**
+**Verification:** Axes migrations were applied locally and in
+production. Local lockout behavior was tested. Production administrator
+login was verified after deployment, but production lockout behavior was
+not independently tested.
 
-Event modification was handled through a service operation with transaction and locking considerations. Student registration history was updated to include cancelled records.
-
-**Verification result:**
-
-- Event service tests passed.
-- Registration-history view test passed.
-- These changes were subsequently included in the expanded full test suite.
-
-### P-019 — Query Performance Optimization
-
-**Objective:** Reduce unnecessary database queries in event listing and related student registration information.
-
-**Prompt summary:**
-
-Inspect the event listing and registration-related selectors for N+1 query problems. Optimize ORM access using appropriate annotations, subqueries, `select_related`, and `prefetch_related`. Add query-performance tests and compare observed query counts.
-
-**AI-assisted output:**
-
-- `events/selectors.py`
-- `events/views.py`
-- `events/tests/test_query_performance.py`
-- Related query-performance tests.
-
-**Human review:**
-
-The event listing selector was optimized to retrieve related organizer and registration information more efficiently. Query-performance tests were added to prevent regressions.
-
-**Verification result:**
-
-For the measured event-listing scenario containing 10 events:
-
-- Previous query count: 53
-- Optimized query count: 4
-- Reduction: approximately 92.45%
-
-The measurement applies to the tested scenario and should not be interpreted as a universal query-count guarantee.
-
-### P-020 — Login Rate Limiting with Django Axes
-
-**Objective:** Improve authentication security by limiting repeated failed login attempts.
-
-**Prompt summary:**
-
-Integrate Django Axes into the Django authentication system. Configure a five-attempt failure limit, a 30-minute cool-off period, combined username and IP-address lockout identification, successful-login reset behavior, and an appropriate lockout response. Add dependency and migration support, then verify the behavior.
-
-**AI-assisted output:**
-
-- Updated `requirements.txt`.
-- Updated `config/settings.py`.
-- Django Axes integration.
-- Related authentication and regression tests.
-
-**Human review:**
-
-The selected configuration uses the combination of username and IP address for lockout identification. A temporary local test account was used to verify the configured failed-attempt threshold and lockout behavior. The temporary test account and its access-attempt records were removed after verification.
-
-**Verification result:**
-
-- Django Axes migrations applied locally.
-- Local lockout behavior tested.
-- The full local test suite at that stage passed with 58 tests.
-- Changes committed and pushed.
-- Render deployment completed.
-- Production migration logs confirmed Axes migrations were applied.
-- Successful administrator login was verified after deployment.
-
-Production lockout behavior itself was not independently tested. The 58-test result is historical and was superseded by the later 59-test result.
-
-### P-021 — Production Security Configuration
+### P-021 --- Production Security Configuration
 
 **Objective:** Review and strengthen production security settings.
 
-**Prompt summary:**
+**Prompt summary:** Verify DEBUG, secret management, allowed hosts,
+trusted CSRF origins, HTTPS redirection, secure cookies, security
+headers, and HSTS.
 
-Review production environment variables and Django security configuration. Verify DEBUG, secret management, allowed hosts, trusted CSRF origins, HTTPS redirection, secure cookies, security response headers, and HSTS behavior.
+**Output:** Production security configuration and deployment
+verification steps.
 
-**AI-assisted output:**
+**Human review:** Production settings were checked against the deployed
+Render service. HSTS was configured with a one-hour maximum age;
+subdomain inclusion and preload were not enabled.
 
-- Updated Django production security configuration.
-- HSTS configuration.
-- Related deployment and security verification steps.
+**Verification:** Production DEBUG was confirmed disabled; HTTPS
+redirection, secure-cookie settings, allowed hosts, trusted CSRF
+origins, HSTS, and other response headers were reviewed. These checks
+are not a complete penetration test.
 
-**Human review:**
+### P-022 --- Production Database Backup and Restore Verification
 
-Production configuration was checked against the deployed Render service. HSTS was configured with a one-hour maximum age, without enabling subdomain inclusion or preload.
+**Objective:** Verify that a production PostgreSQL backup can be
+restored safely.
 
-**Verification result:**
+**Prompt summary:** Create a custom-format backup without using Render
+Shell, transfer it locally, inspect it, restore it into an isolated
+database, inspect tables and records, and remove the temporary database.
 
-- Production DEBUG setting verified as disabled.
-- HTTPS redirection verified.
-- Secure cookie environment variables verified.
-- Allowed hosts and trusted CSRF origins reviewed.
-- HSTS and other security response headers observed in production HTTP response headers.
-- Changes deployed successfully.
+**Output:** Backup, archive-inspection, restore-verification procedures,
+and `.gitignore` update.
 
-These checks do not constitute a complete independent penetration test or security audit.
+**Human review:** The backup was treated as sensitive. Restore
+verification used a separate local database and did not overwrite
+production.
 
-### P-022 — Production Database Backup and Restore Verification
+**Verification:** The archive was created, inspected with
+`pg_restore --list`, restored into a separate test database, and checked
+for tables and selected records. The temporary database was removed. The
+backup was excluded from Git and verified with `git check-ignore`.
 
-**Objective:** Create a fresh production PostgreSQL backup and verify that it can be restored into a separate database.
+### P-023 --- Role-Specific Login Redirect
 
-**Prompt summary:**
+**Objective:** Ensure successful authentication leads to the correct
+role dashboard.
 
-Create a PostgreSQL custom-format backup from the production database without using Render Shell. Transfer the backup to the local environment, inspect its archive contents, restore it into an isolated test database, inspect restored tables and records, and remove the temporary database after verification.
+**Prompt summary:** Ensure Student, Organizer, and Administrator
+accounts are redirected to their role-specific dashboard and that a
+`next` parameter cannot override this behavior. Add tests for all roles.
 
-**AI-assisted output:**
+**Output:** Login view, URL, and redirect tests.
 
-- Production backup procedure using PostgreSQL tools inside the local Docker environment.
-- Archive inspection procedure.
-- Restore verification procedure.
-- `.gitignore` update for the production backup file.
+**Human review and corrections:** A dedicated dashboard-aware login view
+was introduced. An invalid trailing character in an import statement was
+discovered during an earlier deployment attempt and corrected.
 
-**Human review:**
+**Verification history:** Redirect tests were added for all three roles.
+The corrective implementation was included in commit `f0e6419`, whose
+GitHub Actions run succeeded and whose Render deployment was verified as
+live at that time. Production administrator login and role-specific
+redirection were manually checked.
 
-The backup was handled as sensitive data and excluded from Git. The restore was performed into a separate database rather than overwriting the running application database.
+### P-024 --- Mobile Screenshot and Git Ignore Review
 
-**Verification result:**
+**Objective:** Capture an initial mobile interface screenshot and
+protect local or sensitive files from version control.
 
-- A fresh production backup was created after the latest production code deployment.
-- PostgreSQL custom-format archive created successfully.
-- Archive contents inspected successfully using `pg_restore --list`.
-- Archive included tables, data, sequences, constraints, indexes, and foreign keys.
-- Django Axes tables and their data were included in the archive.
-- Backup transferred successfully from the Docker database container to the local Windows project directory.
-- Restore into a separate local test database completed successfully.
-- Restored tables and selected record counts were inspected.
-- Temporary restore database was removed after verification.
-- Backup file was excluded through `.gitignore` and verified with `git check-ignore`.
+**Prompt summary:** Inspect the event listing at a mobile viewport and
+review `.gitignore` for environment files, local databases, production
+backups, and temporary files.
 
-The production backup is sensitive and must remain outside version control.
+**Output:** `docs/screenshots/mobile-events-list.png` and `.gitignore`
+updates.
 
-### P-023 — Role-Specific Login Redirect
+**Human review:** The Upcoming Events page was inspected at 390 × 844 in
+Chrome DevTools. The review was limited to that inspected page and
+viewport.
 
-**Objective:** Ensure that successful authentication always redirects users to their role-specific dashboard.
+**Verification history:** The screenshot and ignore-file changes were
+committed in an earlier commit. Production backup exclusion was checked
+with `git check-ignore`. This entry is retained as historical
+development evidence; it is not the latest repository state.
 
-**Prompt summary:**
+### P-025 --- Waiting-List Position and Concurrency-Test Improvement
 
-Review the login flow and ensure that Student, Organizer, and Administrator accounts are redirected to their application dashboard after successful authentication. Prevent a `next` query parameter from overriding this application requirement. Add automated tests for all three roles.
+**Date:** 2026-12-29
 
-**AI-assisted output:**
+**Objective:** Show each student's current waiting-list position and
+improve the concurrency test's thread setup.
 
-- `accounts/views.py`
-- `accounts/urls.py`
-- `accounts/test_views.py`
-
-**Human review and corrections:**
-
-A dedicated `DashboardLoginView` was introduced. Its `get_success_url()` method returns the URL for the role-aware dashboard.
-
-The login route was connected to this view, and redirect tests were added for Student, Organizer, and Administrator accounts using a `next=/events/` parameter.
-
-A syntax error in an import statement was discovered during the first deployment attempt. The trailing invalid character was removed, and the correction was committed separately.
-
-**Verification result:**
-
-- Login redirect tests added for all three roles.
-- Corrective commit: `f0e6419`.
-- GitHub Actions workflow for `f0e6419`: Successful.
-- Render deployment for `f0e6419`: Live.
-- Production administrator login manually tested.
-- Successful login redirected to the administrator dashboard rather than the supplied `next` destination.
-- Docker application container rebuilt successfully.
-- `python manage.py check` completed without reported issues inside the application container.
-- Full Docker-based test suite passed with 59 tests.
-
-### P-024 — Mobile Screenshot and Git Ignore Review
-
-**Objective:** Capture an initial mobile interface screenshot and ensure local or sensitive files are excluded from version control.
-
-**Prompt summary:**
-
-Review the event listing in a mobile-sized browser viewport. Save a representative screenshot for project documentation. Inspect `.gitignore` to ensure that environment files, local databases, production backups, and temporary files are not committed.
+**Prompt summary:** Extend the student registration selector to annotate
+a deterministic FIFO waiting-list position using registration creation
+time and primary key as a tie-breaker. Display the position on the My
+Registrations page. Add a view test that checks the displayed position
+and verifies that the remaining student's position changes after an
+earlier waiting-list registration is cancelled. Review the concurrent
+registration test so worker threads retrieve users by primary key rather
+than sharing model instances created in the main thread.
 
 **AI-assisted output:**
 
-- `docs/screenshots/mobile-events-list.png`
-- `.gitignore`
+-   `registrations/selectors.py`
+-   `registrations/templates/registrations/my_registrations.html`
+-   `registrations/tests/test_views.py`
+-   `registrations/tests/test_concurrency.py`
 
-**Human review:**
-
-The Upcoming Events page was inspected in Chrome DevTools at a viewport size of 390 × 844.
-
-The screenshot was saved as project documentation. The `.gitignore` configuration was updated and checked to ensure that sensitive production backups and local development files were excluded.
+**Human review:** The selector uses a correlated subquery and
+conditional annotation to calculate the position for waitlisted
+registrations. The template displays the position only when available.
+The view test verifies an initial position of `#2`, cancels the earlier
+queue entry, and verifies the remaining registration moves to position
+`1`. The concurrency test passes user IDs to worker threads and
+retrieves each user inside its thread.
 
 **Verification result:**
 
-- Event listing visually inspected at 390 × 844.
-- No horizontal overflow was observed in the inspected view.
-- Screenshot saved and committed.
-- Production backup exclusion verified using `git check-ignore`.
-- Commit: `09cd7e9`.
-- Changes pushed successfully to the `main` branch.
-- Working tree reported clean after the commit.
+-   Targeted My Registrations tests: 2 passed.
+-   Full Docker/PostgreSQL test suite: 60 tests passed, 0 failures.
+-   `git diff --check`: no whitespace errors reported.
+-   Commit: `7f86269` ---
+    `Add waitlist position tracking and improve concurrency tests`.
+-   Push to `origin/main`: successful.
+-   GitHub Actions for commit `7f86269`: successful, as confirmed by the
+    project maintainer.
 
-The mobile review covers the inspected event listing only. It does not establish that every page or dashboard has been fully tested on mobile.
+The successful local test and CI results verify the tested code. They do
+not, by themselves, identify the exact commit currently deployed to
+production.
 
-## 5. Human Review and Verification Policy
+## 5. Latest Verification Snapshot
 
-Every AI-assisted contribution must pass the following review process:
+The following snapshot reflects the latest results reported during the
+final verification work on 2026-12-29.
 
-1. Compare the output with the instructor's requirements.
-2. Review technical accuracy and architectural consistency.
-3. Identify missing requirements and contradictory decisions.
-4. Correct unsuitable or inaccurate suggestions.
-5. Implement the accepted changes.
-6. Execute relevant automated tests.
-7. Review test results.
-8. Update the traceability matrix.
-9. Record significant corrections and decisions.
+### Local automated tests
 
-AI-generated code must never be accepted solely because it appears plausible or compiles successfully.
+-   Command: `docker exec campus_events_web python manage.py test`
+-   Environment: Docker application container with PostgreSQL.
+-   Tests discovered: 60.
+-   Tests passed: 60.
+-   Failures: 0.
+-   Result: Successful.
 
-## 6. Known Areas Requiring Final Verification
+### Git and CI
 
-| Area | Required Verification |
-|---|---|
-| Custom User model | Confirmed in the application configuration |
-| Application roles | Exactly one application role per user |
-| Duplicate prevention | Verify database and service-level protections |
-| Capacity management | PostgreSQL transactions and row-locking behavior |
-| Waitlist ordering | Deterministic FIFO ordering |
-| Automatic promotion | Verify cancellation and promotion behavior |
-| Event cancellation | Historical registration records preserved |
-| Organizer ownership | Server-side ownership enforcement |
-| Automated tests | Latest local full-suite result: 59 tests passed |
-| PostgreSQL concurrency | Verify actual concurrent behavior with suitable tests |
-| GitHub Actions | Latest independently verified successful workflow: `f0e6419`; check later workflow results before claiming newer verification |
-| Security | Final security review and production configuration |
-| Login rate limiting | Production lockout behavior has not been independently verified |
-| User interface | Verify student, organizer, and admin workflows |
-| Mobile interface | Initial event-listing review completed at 390 × 844; other pages remain outside that review |
-| Event details | Verify remaining capacity and current user's registration status and waitlist position |
-| Demo accounts | Provide verified test account instructions without exposing production credentials |
-| Backup | Fresh production backup created and restored successfully in a separate local test database |
-| Backup security | Keep production backups outside version control |
-| Deployment | Public application and production smoke tests |
-| Traceability | Map each instructor requirement to implementation and test evidence |
+-   Branch: `main`.
+-   Latest commit: `7f86269`.
+-   Commit message:
+    `Add waitlist position tracking and improve concurrency tests`.
+-   Push to `origin/main`: successful.
+-   GitHub Actions for `7f86269`: successful.
+-   After removal of an accidental untracked file, the working tree was
+    reported as resolved by the developer.
+
+### Production
+
+-   Public URL: https://campus-events-352i.onrender.com
+-   Site availability: confirmed by the developer.
+-   Earlier production deployment of commit `f0e6419`: verified as live.
+-   Do not state that `7f86269` is the deployed production commit unless
+    the Render deployment record or an equivalent reliable check
+    confirms it.
+-   Core production role and registration workflows were manually
+    smoke-tested in the earlier production verification process.
+-   Production Axes lockout behavior has not been independently tested.
+
+## 6. Known Limitations and Remaining Submission Work
+
+  -----------------------------------------------------------------------
+  Area                                Current evidence / remaining action
+  ----------------------------------- -----------------------------------
+  Core application                    Implemented; local suite and CI are
+                                      successful.
+
+  R1--R7                              Automated test coverage exists;
+                                      retain the exact test evidence.
+
+  Waiting-list position               Implemented and covered by a view
+                                      test; current full suite passes.
+
+  PostgreSQL concurrency              A concurrent registration test is
+                                      included and the full suite passes.
+                                      This does not prove all possible
+                                      concurrency scenarios.
+
+  Authentication and authorization    Automated and manual checks have
+                                      been performed; preserve evidence
+                                      for the demonstration.
+
+  Login rate limiting                 Local lockout behavior tested;
+                                      production lockout behavior not
+                                      independently tested.
+
+  Production deployment               Public site availability confirmed;
+                                      exact deployed SHA should be
+                                      checked before claiming the latest
+                                      commit is live.
+
+  Mobile interface                    Initial event-listing inspection at
+                                      390 × 844; this is not a full
+                                      mobile audit of every page.
+
+  Persian / English interface         Do not claim complete bilingual
+                                      coverage unless all required
+                                      layouts and language-selection
+                                      behavior are implemented and
+                                      verified.
+
+  Demo accounts                       Provide safe instructions; do not
+                                      publish production passwords in
+                                      public documentation.
+
+  Requirements traceability           Reconcile each instructor
+                                      requirement with implementation and
+                                      test evidence.
+
+  Instructor repository access        Obtain the instructor's GitHub
+                                      username and grant the minimum
+                                      required repository permission.
+
+  Submission                          Confirm LMS instructions,
+                                      repository URL, live URL, and any
+                                      required presentation or
+                                      demonstration deliverable.
+  -----------------------------------------------------------------------
 
 ## 7. Recording Future AI-Assisted Changes
 
-Future significant AI-assisted development tasks should be appended to this document.
+Append significant future tasks using this format:
 
-Each new entry should contain:
-
-- Prompt ID.
-- Date, when known.
-- Objective.
-- Prompt summary or exact prompt where useful.
-- Files created or modified.
-- Human review and corrections.
-- Tests executed.
-- Verification result.
-
-Recommended entry format:
-
-### P-XXX — [Task Title]
+### P-XXX --- \[Task Title\]
 
 **Date:** YYYY-MM-DD
 
-**Objective:** [Purpose of the task]
+**Objective:** \[Purpose\]
 
-**Prompt:** [Exact prompt or faithful summary]
+**Prompt summary:** \[Exact prompt or faithful summary\]
 
-**AI-assisted output:** [Files or code affected]
+**AI-assisted output:** \[Files or artifacts\]
 
-**Human review:** [Review findings and corrections]
+**Human review:** \[Findings and corrections\]
 
-**Verification:** [Commands, tests, and observed results]
+**Verification:** \[Commands, environment, and observed results\]
 
 **Status:** NOT_STARTED / IN_PROGRESS / VERIFIED / REJECTED
 
-A status of VERIFIED may only be used when supporting evidence exists.
+Use `VERIFIED` only when supporting evidence exists. Keep historical
+results clearly labeled as historical.
 
-## 8. Current Project Status
+## 8. AI Use Disclosure
 
-At this documentation stage:
+Campus Events is an AI-assisted software engineering project. AI tools
+supported requirements analysis, documentation, architecture planning,
+implementation guidance, debugging, testing guidance, and development
+review.
 
-- Assignment requirements have been analyzed.
-- Core engineering specifications and project documentation have been prepared.
-- The Django application has been implemented.
-- Authentication and role-based workflows have been developed.
-- Registration and waiting-list services have been implemented.
-- R1–R7 have corresponding automated test coverage.
-- Query-performance optimization has been implemented and measured for the event-listing scenario.
-- Django Axes has been integrated and deployed.
-- Production HTTPS redirection and security response headers have been verified.
-- Docker Compose local execution has been verified.
-- Gunicorn startup and local HTTP response have been verified.
-- A public Render deployment is available.
-- A fresh production PostgreSQL backup has been created and successfully restored into an isolated local test database.
-- A GitHub Actions workflow has been added to the repository.
-- Role-specific login redirection has been implemented and manually verified for the production administrator account.
-- An initial mobile screenshot of the event listing has been added to project documentation.
+AI-assisted contributions were reviewed and tested before acceptance.
+The developer remains responsible for the correctness, security,
+maintainability, and final quality of the submitted software.
 
-**Latest local test result:**
+------------------------------------------------------------------------
 
-- Tests discovered: 59
-- Tests passed: 59
-- Failures: 0
-- Environment: Docker application container with PostgreSQL
-- Command: `docker exec campus_events_web python manage.py test`
-
-**Latest independently verified CI result:**
-
-- Workflow: Django CI
-- Result: Successful
-- Verified code commit: `f0e6419`
-
-**Latest production code deployment verified:**
-
-- Commit: `f0e6419`
-- Render status: Live
-
-**Latest repository commit:**
-
-- Commit: `09cd7e9`
-- Changes: Mobile screenshot and `.gitignore` updates.
-- Push: Successful.
-- Working tree: Clean after commit.
-
-The repository commit `09cd7e9` must not be described as CI-verified unless its corresponding workflow has independently completed successfully.
-
-**Remaining verification and preparation items:**
-
-- Check the latest remote GitHub Actions result.
-- Complete actual PostgreSQL concurrency verification with suitable concurrent tests.
-- Complete final UI and acceptance-criteria review.
-- Complete the requirements traceability review.
-- Verify production login rate-limiting behavior if it can be tested safely.
-- Complete final production smoke tests.
-- Finalize demo account instructions without exposing production credentials.
-- Prepare submission materials and the required demonstration video, if applicable.
-
-The presence of a design document does not imply that its corresponding functionality has been implemented. Likewise, local verification does not imply successful public deployment.
-
-## 9. AI Use Disclosure
-
-Campus Events is an AI-assisted software engineering project.
-
-AI tools have supported requirements analysis, documentation, architecture planning, implementation guidance, debugging, testing guidance, and development review.
-
-AI-assisted contributions were reviewed and tested before acceptance into the project. The project developer remains responsible for the correctness, security, maintainability, and final quality of the submitted software.
-
----
-
-**Document status:** AI-assisted development log
-
-**Implementation status:** Core implementation completed; final verification and submission preparation remain in progress.
+**Document status:** AI-assisted development log\
+**Latest recorded code commit:** `7f86269`\
+**Latest recorded local full-suite result:** 60 passed, 0 failed\
+**Latest recorded CI result:** Successful for `7f86269`
