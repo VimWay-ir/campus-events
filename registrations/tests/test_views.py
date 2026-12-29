@@ -8,6 +8,7 @@ from accounts.models import User
 from events.models import Event
 from events.services import cancel_event
 from registrations.models import Registration
+from registrations.services import cancel_registration
 
 
 class MyRegistrationsViewTests(TestCase):
@@ -61,15 +62,8 @@ class MyRegistrationsViewTests(TestCase):
             "registrations/my_registrations.html",
         )
 
-        self.assertContains(
-            response,
-            "Cancelled Test Workshop",
-        )
-
-        self.assertContains(
-            response,
-            "Cancelled by organizer",
-        )
+        self.assertContains(response, "Cancelled Test Workshop")
+        self.assertContains(response, "Cancelled by organizer")
 
         self.registration.refresh_from_db()
 
@@ -86,4 +80,51 @@ class MyRegistrationsViewTests(TestCase):
         self.assertEqual(
             response.context["registrations"].count(),
             1,
+        )
+
+    def test_waitlist_position_is_displayed_and_updated(self):
+        self.registration.status = Registration.Status.WAITLISTED
+        self.registration.save(update_fields=["status"])
+
+        second_student = User.objects.create_user(
+            username="waitlist_student_2",
+            password="TestPass123!",
+            role=User.Role.STUDENT,
+        )
+
+        second_registration = Registration.objects.create(
+            student=second_student,
+            event=self.event,
+            status=Registration.Status.WAITLISTED,
+        )
+
+        self.client.force_login(second_student)
+
+        response = self.client.get(reverse("my_registrations"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Waitlist Position:")
+        self.assertContains(response, "#2")
+
+        cancel_registration(
+            registration_id=self.registration.id,
+            student=self.student,
+        )
+
+        response = self.client.get(reverse("my_registrations"))
+
+        self.assertEqual(response.status_code, 200)
+
+        updated_registration = response.context["registrations"].get()
+
+        self.assertEqual(
+            updated_registration.waitlist_position,
+            1,
+        )
+
+        second_registration.refresh_from_db()
+
+        self.assertEqual(
+            second_registration.status,
+            Registration.Status.WAITLISTED,
         )

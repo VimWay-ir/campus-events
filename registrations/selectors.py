@@ -1,3 +1,14 @@
+from django.db.models import (
+    Case,
+    Count,
+    IntegerField,
+    OuterRef,
+    Q,
+    Subquery,
+    Value,
+    When,
+)
+
 from .models import Registration
 
 
@@ -21,14 +32,39 @@ def get_event_participants(*, event):
 
 
 def get_student_registrations(*, student):
+    waitlist_position_query = (
+        Registration.objects.filter(
+            event_id=OuterRef("event_id"),
+            status=Registration.Status.WAITLISTED,
+        )
+        .filter(
+            Q(created_at__lt=OuterRef("created_at"))
+            | Q(
+                created_at=OuterRef("created_at"),
+                id__lte=OuterRef("id"),
+            )
+        )
+        .order_by()
+        .values("event_id")
+        .annotate(position=Count("id"))
+        .values("position")[:1]
+    )
+
     return (
         Registration.objects.filter(student=student)
         .select_related("event", "event__organizer")
+        .annotate(
+            waitlist_position=Case(
+                When(
+                    status=Registration.Status.WAITLISTED,
+                    then=Subquery(waitlist_position_query),
+                ),
+                default=Value(None),
+                output_field=IntegerField(),
+            )
+        )
         .order_by("-created_at", "-id")
     )
-
-
-from django.db.models import Q
 
 
 def get_student_event_status(*, event, student):

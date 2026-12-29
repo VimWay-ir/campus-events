@@ -76,6 +76,13 @@
                                         Waitlisted
                                     </span>
 
+                                    {% if registration.waitlist_position %}
+                                        <p class="mt-2 mb-0 fw-semibold text-warning-emphasis">
+                                            Waitlist Position:
+                                            #{{ registration.waitlist_position }}
+                                        </p>
+                                    {% endif %}
+
                                 {% elif registration.cancelled_by == "STUDENT" %}
 
                                     <span class="badge bg-secondary fs-6">

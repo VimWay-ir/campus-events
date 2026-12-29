@@ -49,10 +49,13 @@ class RegistrationConcurrencyTests(TransactionTestCase):
     def test_concurrent_registrations_never_exceed_capacity(self):
         barrier = Barrier(2)
 
-        def attempt_registration(student):
+        def attempt_registration(student_id):
             connections.close_all()
 
             try:
+                student = User.objects.get(id=student_id)
+
+                # Synchronize both threads before registration.
                 barrier.wait(timeout=10)
 
                 registration = register_for_event(
@@ -68,12 +71,12 @@ class RegistrationConcurrencyTests(TransactionTestCase):
         with ThreadPoolExecutor(max_workers=2) as executor:
             future_1 = executor.submit(
                 attempt_registration,
-                self.student_1,
+                self.student_1.id,
             )
 
             future_2 = executor.submit(
                 attempt_registration,
-                self.student_2,
+                self.student_2.id,
             )
 
             statuses = [
