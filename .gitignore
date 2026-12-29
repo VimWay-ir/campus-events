@@ -39,3 +39,8 @@ Thumbs.db
 *.tmp
 *.bak
 campus_events_production_backup.dump
+campus_events_production_final.dump
+
+write-test.txt
+
+project-structure.txt
