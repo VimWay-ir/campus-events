@@ -1,14 +1,16 @@
 from django.contrib.auth.views import LoginView
 from django.urls import reverse
-from django.contrib.auth.decorators import login_required-
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 
 from .forms import SignUpForm
 from .models import User
 
+
 class DashboardLoginView(LoginView):
     def get_success_url(self):
         return reverse("dashboard")
+
 
 def signup(request):
     if request.method == "POST":
