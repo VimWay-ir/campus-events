@@ -38,3 +38,4 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+campus_events_production_backup.dump

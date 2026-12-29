@@ -26,9 +26,7 @@ def signup(request):
 def dashboard(request):
     user = request.user
 
-    # Superusers always receive the admin dashboard,
-    # regardless of their custom application role.
-    if user.is_superuser or user.role == User.Role.ADMIN:
+    if user.role == User.Role.ADMIN:
         template_name = "accounts/dashboard_admin.html"
 
     elif user.role == User.Role.ORGANIZER:

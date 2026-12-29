@@ -115,11 +115,11 @@ class EventViewTests(TestCase):
         self.assertEqual(item["confirmed_count"], 0)
         self.assertEqual(item["remaining_capacity"], 2)
 
-    def test_superuser_can_access_organizer_event_management(self):
+    def test_superuser_cannot_access_organizer_event_management(self):
         self.client.force_login(self.superuser)
         response = self.client.get(reverse("organizer_event_list"))
 
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 403)
 
     def test_student_can_view_event_detail(self):
         self.client.force_login(self.student)

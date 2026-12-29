@@ -58,7 +58,7 @@ class DashboardTests(TestCase):
             "accounts/dashboard_admin.html",
         )
 
-    def test_superuser_with_student_role_sees_admin_dashboard(self):
+    def test_superuser_with_student_role_sees_student_dashboard(self):
         superuser = User.objects.create_user(
             username="superuser_student_role",
             password="TestPass123!",
@@ -74,7 +74,7 @@ class DashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(
             response,
-            "accounts/dashboard_admin.html",
+            "accounts/dashboard_student.html",
         )
 
     def test_create_superuser_assigns_admin_role(self):

@@ -1,16 +1,12 @@
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from accounts.models import User
 
-from registrations.models import Registration
-from registrations.selectors import (
-    get_event_participants,
-    get_student_event_status,
-)
+from registrations.selectors import get_event_participants
 
 from .forms import EventForm
 from .models import Event
@@ -18,7 +14,7 @@ from .selectors import (
     get_public_upcoming_events,
     get_organizer_events,
 )
-from .services import cancel_event
+from .services import cancel_event, update_event
 
 
 @login_required
@@ -31,31 +27,42 @@ def event_list(request):
     if category not in valid_categories:
         category = ""
 
+    needs_student_data = (
+        request.user.is_superuser or request.user.role == User.Role.STUDENT
+    )
+
     events = get_public_upcoming_events(
         search_query=search_query,
         category=category,
+        student=request.user if needs_student_data else None,
     )
 
     event_data = []
 
     for event in events:
-        participants = get_event_participants(event=event)
+        confirmed_count = event.confirmed_count
 
         item = {
             "event": event,
-            "confirmed_count": participants["confirmed_count"],
+            "confirmed_count": confirmed_count,
             "remaining_capacity": max(
-                event.capacity - participants["confirmed_count"],
+                event.capacity - confirmed_count,
                 0,
             ),
         }
 
-        if request.user.is_superuser or request.user.role == User.Role.STUDENT:
+        if needs_student_data:
+            student_registrations = event.current_student_registrations
+
+            registration = student_registrations[0] if student_registrations else None
+
             item.update(
-                get_student_event_status(
-                    event=event,
-                    student=request.user,
-                )
+                {
+                    "registration": registration,
+                    "waitlist_position": (
+                        registration.waitlist_position if registration else None
+                    ),
+                }
             )
 
         event_data.append(item)
@@ -96,6 +103,8 @@ def event_detail(request, event_id):
     }
 
     if request.user.is_superuser or request.user.role == User.Role.STUDENT:
+        from registrations.selectors import get_student_event_status
+
         context.update(
             get_student_event_status(
                 event=event,
@@ -146,69 +155,31 @@ def organizer_event_list(request):
 
 @role_required(User.Role.ORGANIZER)
 def event_update(request, event_id):
+    event = get_object_or_404(
+        Event,
+        id=event_id,
+        organizer=request.user,
+    )
+
     if request.method == "POST":
-        with transaction.atomic():
-            event = get_object_or_404(
-                Event.objects.select_for_update(),
-                id=event_id,
-                organizer=request.user,
-            )
-
-            form = EventForm(
-                request.POST,
-                instance=event,
-            )
-
-            if form.is_valid():
-                confirmed_count = Registration.objects.filter(
-                    event=event,
-                    status=Registration.Status.CONFIRMED,
-                ).count()
-
-                new_capacity = form.cleaned_data["capacity"]
-
-                if new_capacity < confirmed_count:
-                    form.add_error(
-                        "capacity",
-                        (
-                            "Capacity cannot be lower than the "
-                            f"current number of confirmed participants "
-                            f"({confirmed_count})."
-                        ),
-                    )
-                else:
-                    form.save()
-
-                    available_slots = new_capacity - confirmed_count
-
-                    if available_slots > 0:
-                        waiting_registrations = (
-                            Registration.objects.select_for_update()
-                            .filter(
-                                event=event,
-                                status=Registration.Status.WAITLISTED,
-                            )
-                            .order_by("created_at", "id")[:available_slots]
-                        )
-
-                        for registration in waiting_registrations:
-                            registration.status = Registration.Status.CONFIRMED
-                            registration.save(
-                                update_fields=[
-                                    "status",
-                                    "updated_at",
-                                ]
-                            )
-
-                    return redirect("organizer_event_list")
-
-    else:
-        event = get_object_or_404(
-            Event,
-            id=event_id,
-            organizer=request.user,
+        form = EventForm(
+            request.POST,
+            instance=event,
         )
 
+        if form.is_valid():
+            try:
+                update_event(
+                    event_id=event.id,
+                    organizer=request.user,
+                    form_data=form.cleaned_data,
+                )
+            except ValidationError as error:
+                form.add_error("capacity", error)
+            else:
+                return redirect("organizer_event_list")
+
+    else:
         form = EventForm(instance=event)
 
     return render(

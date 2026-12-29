@@ -1,24 +1,22 @@
-# AGENTS.md
-
 # Campus Events — Engineering Guidelines
 
 ## 1. Project Overview
 
 Campus Events is a university event management and registration platform.
 
-The system supports three user roles:
+The application supports three user roles:
 
 - Student
 - Organizer
 - Administrator
 
-The primary objective is to provide reliable event discovery, registration, capacity management, and waiting-list functionality.
+Its primary objectives are to provide reliable event discovery, registration, capacity management, waiting-list functionality, and role-based administration.
 
-The application must satisfy all requirements defined in the university project specification.
+All implementation decisions must comply with the university project specification and the business rules defined in this document.
 
 ## 2. Technology Stack
 
-Use the following technologies:
+The project uses the following technologies:
 
 - Python 3.11
 - Django 5.2
@@ -27,13 +25,17 @@ Use the following technologies:
 - HTML, CSS, JavaScript
 - Bootstrap 5
 - Django Test Framework
+- Django Axes for login rate limiting
 - Docker and Docker Compose
 - Git and GitHub
 - GitHub Actions
-
-Capacitor may be considered later to provide an Android application. The web application remains the primary implementation target.
+- Gunicorn
+- WhiteNoise
+- Render for deployment
 
 Do not introduce additional frameworks or dependencies without a clear technical justification.
+
+Capacitor may be considered in the future for an Android application. The web application remains the primary implementation target.
 
 ## 3. Architecture
 
@@ -41,8 +43,8 @@ Follow a modular monolithic architecture based on Django's Model-View-Template (
 
 The project consists of three main Django applications:
 
-- `accounts`: Authentication, user management, and role-based access control.
-- `events`: Event creation, management, discovery, and cancellation.
+- `accounts`: Authentication, user management, dashboards, and role-based access control.
+- `events`: Event creation, management, discovery, modification, and cancellation.
 - `registrations`: Student registration, cancellation, waiting-list management, and automatic promotion.
 
 Maintain strict separation of responsibilities.
@@ -64,11 +66,11 @@ Models must not contain complex business workflows.
 Responsible for:
 
 - Handling HTTP requests and responses.
-- Calling application services.
+- Calling application services and selectors.
 - Applying authentication and authorization checks.
-- Returning appropriate responses.
+- Returning appropriate HTTP responses.
 
-Views must not implement business rules or contain complex database queries.
+Views must not implement business rules or contain unnecessarily complex database queries.
 
 ### Forms Layer
 
@@ -78,11 +80,11 @@ Responsible for:
 - Form-level error handling.
 - Normalizing and validating user-submitted data.
 
-Forms must not execute business workflows.
+Forms must not execute business workflows or replace service-level validation.
 
 ### Services Layer
 
-All business operations and business rules must be implemented in this layer.
+Business operations and business rules must be implemented in this layer.
 
 Examples include:
 
@@ -94,7 +96,7 @@ Examples include:
 - Automatic participant promotion.
 - Capacity validation.
 
-Services must enforce authorization-sensitive business operations where appropriate.
+Services must enforce relevant business invariants regardless of which view or interface invokes them.
 
 Critical operations must use appropriate transaction boundaries and database locking.
 
@@ -113,15 +115,17 @@ Examples include:
 
 Selectors must not modify application state.
 
+Use appropriate ORM optimization techniques, including `select_related`, `prefetch_related`, `annotate`, and subqueries where they improve query efficiency.
+
 ### Templates Layer
 
 Responsible exclusively for presentation.
 
-Templates must not contain business logic, database access, or authorization decisions.
+Templates must not contain business workflows, direct database access, or authorization decisions.
 
 ## 4. Core Domain Entities
 
-The initial domain model consists of:
+The primary domain entities are:
 
 - User
 - Event
@@ -129,17 +133,19 @@ The initial domain model consists of:
 
 ### User
 
-Each user must have exactly one application role:
+Each user has exactly one application role:
 
 - STUDENT
 - ORGANIZER
 - ADMIN
 
-Use a custom Django user model.
+Use the project's custom Django user model.
+
+Django staff and superuser privileges must remain consistent with application-level role permissions.
 
 ### Event
 
-An event must support:
+An event supports:
 
 - Title
 - Description
@@ -154,7 +160,7 @@ An event must support:
 
 A registration connects a student to an event.
 
-Supported statuses must include:
+Supported statuses:
 
 - CONFIRMED
 - WAITLISTED
@@ -162,9 +168,11 @@ Supported statuses must include:
 
 Waiting-list ordering must be deterministic and preserve registration order.
 
+Use a consistent ordering strategy, such as `created_at` followed by the registration primary key.
+
 ## 5. Mandatory Business Rules
 
-Implement all business rules in the Services Layer.
+Implement business rules in the Services Layer.
 
 ### R1 — Capacity Enforcement
 
@@ -196,7 +204,7 @@ An organizer must not reduce event capacity below the current confirmed particip
 
 Cancelled events must disappear from public event listings but remain available in students' registration history with an appropriate cancelled status.
 
-Every business rule must have at least one automated test.
+Every business rule must have automated test coverage.
 
 ## 6. Database Integrity and Concurrency
 
@@ -209,24 +217,28 @@ Requirements:
 - Use `transaction.atomic()` for critical multi-step operations.
 - Use appropriate row-level locking with `select_for_update()`.
 - Lock the Event row before locking related Registration rows.
-- Prevent race conditions during concurrent registration and cancellation.
+- Prevent race conditions during concurrent registration, cancellation, and participant promotion.
 - Enforce data integrity through database constraints where appropriate.
 - Avoid relying exclusively on frontend validation.
 - Keep transaction boundaries inside the Services Layer.
 
 SQLite must not be treated as sufficient evidence of PostgreSQL row-locking correctness.
 
-PostgreSQL-backed tests are required for concurrency-sensitive functionality.
+PostgreSQL-backed tests are required to verify concurrency-sensitive functionality.
+
+Tests must use appropriate transaction-aware testing techniques when validating row-level locking and concurrent operations.
+
+Do not claim concurrency correctness solely because an operation uses `transaction.atomic()` or `select_for_update()`.
 
 ## 7. Authentication and Authorization
 
-Implement:
+Implement and maintain:
 
 - User registration.
-- Login.
-- Logout.
+- Login and logout.
 - Server-side role-based access control.
 - Object-level ownership checks.
+- Appropriate administrator permissions.
 
 Authorization must be enforced on the server.
 
@@ -236,7 +248,23 @@ Organizers must only modify or cancel events they own.
 
 Administrators must have access to user management and role assignment.
 
+Superuser privileges must not unintentionally bypass application-level restrictions.
+
 Never rely on hidden buttons or frontend restrictions as the only security mechanism.
+
+### Login Rate Limiting
+
+Use Django Axes to protect authentication endpoints against repeated failed login attempts.
+
+The current configuration includes:
+
+- Maximum failed attempts: 5.
+- Lockout duration: 30 minutes.
+- Lockout identification based on the combination of username and IP address.
+- Resetting failed-attempt state after successful authentication.
+- HTTP 429 for lockout responses.
+
+Do not weaken these protections without a documented security justification.
 
 ## 8. Testing Requirements
 
@@ -248,6 +276,12 @@ The standard test command is:
 python manage.py test
 ```
 
+When using the project's Docker environment, run tests inside the application container:
+
+```bash
+docker exec campus_events_web python manage.py test
+```
+
 Tests must cover:
 
 - All business rules R1–R7.
@@ -256,7 +290,10 @@ Tests must cover:
 - Organizer ownership restrictions.
 - Duplicate registration prevention.
 - Waiting-list ordering.
-- Automatic promotion.
+- Automatic participant promotion.
+- Event capacity validation.
+- Login rate limiting.
+- Relevant query-performance behavior.
 - Concurrent registration and capacity enforcement.
 
 Use appropriate database-backed transaction tests for concurrency-sensitive functionality.
@@ -265,7 +302,9 @@ PostgreSQL must be used to verify row-locking behavior.
 
 Every new business operation must include relevant automated tests.
 
-Do not remove or weaken existing tests merely to make the test suite pass.
+Do not remove, skip, or weaken existing tests merely to make the test suite pass.
+
+Report the exact test command, execution environment, number of tests, and result when presenting verification results.
 
 ## 9. Security Standards
 
@@ -274,10 +313,17 @@ Do not remove or weaken existing tests merely to make the test suite pass.
 - Protect against unauthorized object access.
 - Never expose passwords, secret keys, or database credentials.
 - Store environment-specific configuration in environment variables.
-- Never commit `.env` files or secrets.
-- Follow secure authentication and session practices.
+- Never commit `.env` files, production backups, or secrets.
+- Use secure session and authentication practices.
 - Use secure cookie settings when serving the application over HTTPS.
+- Enforce HTTPS in production.
+- Configure appropriate security response headers.
+- Use CSRF protection for state-changing requests.
+- Use login rate limiting.
 - Avoid raw SQL unless there is a documented technical justification.
+- Review dependencies and their security implications before introducing them.
+
+Security settings must distinguish between development and production environments.
 
 ## 10. Code Quality Standards
 
@@ -288,9 +334,9 @@ Do not remove or weaken existing tests merely to make the test suite pass.
 - Use type hints where they improve clarity.
 - Handle expected errors explicitly.
 - Keep dependencies justified and documented.
-- Do not introduce unnecessary architectural complexity.
-
-Do not modify unrelated files without a clear reason.
+- Avoid unnecessary architectural complexity.
+- Preserve existing behavior unless a change is required.
+- Do not modify unrelated files without a clear reason.
 
 ## 11. Internationalization and User Interface
 
@@ -304,6 +350,8 @@ The application should support:
 Keep presentation separate from business logic.
 
 Persian and English layouts must be tested independently when implemented.
+
+Ensure that interface changes do not break existing functionality or accessibility.
 
 ## 12. Continuous Integration
 
@@ -320,13 +368,15 @@ Tests must run on every push and pull request targeting the `main` branch.
 
 The CI environment must use PostgreSQL for concurrency-sensitive tests.
 
+Do not report CI verification as successful unless the corresponding workflow has actually completed successfully.
+
 ## 13. Documentation
 
-Keep the following documentation up to date:
+Keep the following documentation accurate and up to date:
 
-- README.md
-- AGENTS.md
-- PROMPTS.md
+- `README.md`
+- `AGENTS.md`
+- `PROMPTS.md`
 - Architecture documentation, where applicable.
 - Business rules documentation.
 - Testing documentation.
@@ -334,7 +384,9 @@ Keep the following documentation up to date:
 
 Document significant architectural decisions and explain non-obvious implementation choices.
 
-Record important AI-assisted development prompts and verification steps in PROMPTS.md.
+Record important AI-assisted development prompts, implementation decisions, and verification steps in `PROMPTS.md`.
+
+Documentation must reflect the actual implementation. Do not describe planned or unverified functionality as completed.
 
 ## 14. AI-Assisted Development Rules
 
@@ -343,16 +395,20 @@ AI-generated code must never be accepted without review.
 Before completing a task:
 
 1. Understand the relevant requirements.
-2. Inspect the existing project structure.
+2. Inspect the existing project structure and affected code.
 3. Identify affected layers and components.
 4. Implement the smallest appropriate change.
-5. Review the resulting code.
+5. Review the resulting code for correctness, security, and maintainability.
 6. Run relevant automated tests.
-7. Report changed files and verification results.
+7. Review the final changes.
+8. Update documentation when necessary.
+9. Report changed files and actual verification results.
 
-Never claim that a feature or test works unless it has actually been verified.
+Never claim that a feature, deployment, or test works unless it has actually been verified.
 
 If a requirement is ambiguous, identify the ambiguity rather than silently inventing behavior.
+
+Do not overwrite existing user work or discard uncommitted changes without explicit approval.
 
 ## 15. Definition of Done
 
@@ -364,5 +420,6 @@ A task is complete only when:
 - Security and authorization implications are reviewed.
 - Documentation is updated when necessary.
 - No unrelated functionality is broken.
+- Verification results are accurately reported.
 
 **Primary engineering principle: Correctness, security, maintainability, and verifiability take priority over implementation speed.**

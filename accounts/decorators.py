@@ -11,14 +11,15 @@ def role_required(*allowed_roles):
         @login_required
         @wraps(view_func)
         def wrapper(request, *args, **kwargs):
-
             user = request.user
 
-            # Superusers bypass application role restrictions.
-            if user.is_superuser:
-                return view_func(request, *args, **kwargs)
+            # A superuser must explicitly have access to an Admin-only view.
+            if user.is_superuser and User.Role.ADMIN not in allowed_roles:
+                raise PermissionDenied(
+                    "Administrators cannot access Student or Organizer features."
+                )
 
-            # Regular users must have an explicitly allowed role.
+            # Every authenticated user must have an explicitly allowed role.
             if user.role not in allowed_roles:
                 raise PermissionDenied(
                     "You do not have permission to access this page."

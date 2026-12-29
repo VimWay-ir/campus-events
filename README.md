@@ -4,20 +4,22 @@
 
 Campus Events is a web-based platform designed to simplify how universities organize events and how students discover, register for, and participate in them.
 
-The platform provides dedicated experiences for students, event organizers, and administrators, with a focus on reliable registration, capacity management, and an organized waiting-list system.
+The platform provides dedicated experiences for students, event organizers, and administrators, with a focus on reliable registration, capacity management, security, and an organized waiting-list system.
 
 ## Project Status
 
-**Core implementation completed; final verification and deployment preparation are in progress.**
+**Core implementation completed; final verification and submission preparation are in progress.**
 
-The application includes authentication, role-based access control, event management, student registration, waiting-list management, and automated testing.
+The application includes authentication, role-based access control, event management, student registration, waiting-list management, security protections, and automated testing.
 
-The project has a verified GitHub Actions CI workflow with 38 passing tests.
+The latest locally verified test suite contains **58 passing tests**.
+
+**Production deployment:** [Campus Events](https://campus-events-352i.onrender.com)
 
 ## Key Features
 
 - Browse, search, and filter upcoming university events.
-- View event information, schedules, and venues.
+- View event information, schedules, venues, and availability.
 - Register for events and cancel eligible registrations.
 - Automatically assign waiting-list positions.
 - Promote the earliest eligible waiting-list participant when a confirmed registration is cancelled.
@@ -26,7 +28,10 @@ The project has a verified GitHub Actions CI workflow with 38 passing tests.
 - Manage user accounts and application roles through administrator functionality.
 - Enforce server-side role-based access control.
 - Protect registration capacity through database transactions and row-level locking.
-- Run automated tests through GitHub Actions.
+- Prevent duplicate active registrations.
+- Apply login rate limiting using Django Axes.
+- Configure secure cookies, HTTPS redirection, security headers, and HTTP Strict Transport Security (HSTS).
+- Run automated tests locally and through GitHub Actions.
 
 ## User Roles
 
@@ -38,7 +43,7 @@ The project has a verified GitHub Actions CI workflow with 38 passing tests.
 
 ## Core Business Rules
 
-The system is designed to enforce seven essential business rules:
+The system enforces seven essential business rules:
 
 1. **Capacity Enforcement:** Confirmed registrations must never exceed event capacity.
 2. **Waiting List:** Students registering for full events are added to the end of the waiting list.
@@ -53,17 +58,22 @@ The system is designed to enforce seven essential business rules:
 | Component | Technology |
 |---|---|
 | Backend | Python 3.11, Django 5.2 |
-| Database | PostgreSQL |
+| Database | PostgreSQL 18 |
 | Data Access | Django ORM |
 | Frontend | HTML, CSS, JavaScript, Bootstrap 5 |
+| Authentication | Django Authentication System |
+| Login Protection | Django Axes |
 | Automated Testing | Django Test Framework |
 | Containerization | Docker, Docker Compose |
 | Version Control | Git, GitHub |
 | Continuous Integration | GitHub Actions |
+| Production Server | Gunicorn |
+| Static File Serving | WhiteNoise |
+| Hosting | Render |
 
 ## Architecture
 
-Campus Events follows a modular monolithic architecture based on Django's Model-View-Template (MVT) pattern, enhanced with a dedicated Service Layer.
+Campus Events follows a modular monolithic architecture based on Django's Model-View-Template (MVT) pattern, enhanced with dedicated Service and Selector layers.
 
 The project is organized into three main Django applications:
 
@@ -72,8 +82,6 @@ The project is organized into three main Django applications:
 - **Registrations:** Student registration, cancellation, waiting-list management, and automatic promotion.
 
 ### Architectural Layers
-
-The application separates responsibilities across the following layers:
 
 | Layer | Responsibility |
 |---|---|
@@ -92,6 +100,17 @@ Critical registration operations use database transactions and row-level locking
 
 Database constraints also enforce important integrity requirements, including unique active registrations and valid event capacity.
 
+### Performance Optimization
+
+The event listing functionality uses query optimization techniques, including:
+
+- `select_related()` for related-object retrieval.
+- `prefetch_related()` and `Prefetch()` for related collections.
+- `annotate()` and database-level aggregation.
+- Subqueries for student registration and waiting-list information.
+
+A dedicated query-performance test measured a reduction from **53 queries to 4 queries** when retrieving a list of 10 events in the tested scenario.
+
 ### Architectural Principles
 
 - Separation of concerns.
@@ -99,7 +118,37 @@ Database constraints also enforce important integrity requirements, including un
 - Server-side authorization.
 - Transactional consistency.
 - Database-level integrity constraints.
+- Efficient database access.
 - Automated testing of critical operations.
+
+## Security
+
+The application implements multiple security protections:
+
+- Environment-based Django secret key configuration.
+- Production `DEBUG=False` configuration.
+- Configurable allowed hosts and trusted CSRF origins.
+- CSRF protection.
+- Secure session and CSRF cookie configuration for HTTPS.
+- HTTPS redirection.
+- Security response headers, including `X-Content-Type-Options` and `X-Frame-Options`.
+- HTTP Strict Transport Security (HSTS).
+- Role-based authorization and superuser access restrictions.
+- Login rate limiting through Django Axes.
+
+### Login Rate Limiting
+
+Django Axes is configured with the following policy:
+
+| Setting | Configuration |
+|---|---|
+| Failed login limit | 5 attempts |
+| Lockout duration | 30 minutes |
+| Lockout parameters | Combined username and IP address |
+| Reset on successful authentication | Enabled |
+| Lockout HTTP status | 429 |
+
+The lockout mechanism has been tested locally. Its migrations have also been successfully applied in the production environment.
 
 ## Getting Started
 
@@ -126,15 +175,15 @@ Create your local environment file from the example:
 cp .env.example .env
 ```
 
-Open `.env` and configure the following variables:
+Open `.env` and configure the required variables:
 
 | Variable | Description |
 |---|---|
 | `DJANGO_SECRET_KEY` | A unique and secret Django key. |
-| `DJANGO_DEBUG` | Set to `False` for the default configuration. |
+| `DJANGO_DEBUG` | Set to `False` for production. |
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated list of allowed hostnames. |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Comma-separated trusted origins, including URL schemes. |
-| `DJANGO_SECURE_SSL_REDIRECT` | Enable HTTPS redirection after HTTPS is configured. |
+| `DJANGO_SECURE_SSL_REDIRECT` | Enable HTTPS redirection when HTTPS is configured. |
 | `DJANGO_SESSION_COOKIE_SECURE` | Enable secure session cookies when using HTTPS. |
 | `DJANGO_CSRF_COOKIE_SECURE` | Enable secure CSRF cookies when using HTTPS. |
 | `DB_NAME` | PostgreSQL database name. |
@@ -143,7 +192,7 @@ Open `.env` and configure the following variables:
 | `DB_HOST` | Use `db` when running through Docker Compose. |
 | `DB_PORT` | PostgreSQL port (5432 by default). |
 
-For local Docker development, configure the secure-cookie options according to the HTTP/HTTPS setup. Enable them when the application is served over HTTPS.
+For local Docker development, configure security-related environment variables according to your HTTP/HTTPS setup.
 
 Never commit the real `.env` file or expose its secrets.
 
@@ -175,7 +224,7 @@ http://localhost:8000/
 docker compose down
 ```
 
-This stops and removes the containers while preserving the PostgreSQL database volume. Database data remains stored in Docker's persistent volume.
+This stops and removes the containers while preserving the PostgreSQL database volume.
 
 To remove containers without deleting database data, do not use the `-v` option.
 
@@ -189,7 +238,7 @@ The following accounts are intended for demonstration and evaluation.
 | Organizer | `[Add organizer username]` | `[Add organizer password]` |
 | Administrator | `[Add admin username]` | `[Add admin password]` |
 
-Replace these placeholders with dedicated test-account credentials before submitting the project.
+Replace these placeholders with dedicated demonstration-account credentials before submitting the project.
 
 Do not publish personal accounts or production credentials in this section.
 
@@ -204,10 +253,15 @@ The test suite covers:
 - All seven business rules (R1–R7).
 - Authentication and authorization.
 - Role-based access restrictions.
+- Superuser access restrictions.
 - Event ownership and management.
+- Capacity validation and enforcement.
 - Duplicate registration prevention.
 - Waiting-list ordering and automatic promotion.
-- Concurrent registration and capacity enforcement.
+- Cancelled-event registration history.
+- Service-layer business logic.
+- Database query performance.
+- Login rate-limiting configuration and behavior.
 
 ### Running Tests
 
@@ -225,9 +279,18 @@ If running Django directly in a local Python environment, make sure PostgreSQL i
 python manage.py test
 ```
 
+### Latest Local Test Result
+
+**Latest verified local test suite:**
+
+- Test framework: Django Test Framework
+- Tests passed: 58
+- Tests failed: 0
+- Result: Successful
+
 ### Continuous Integration
 
-GitHub Actions automatically runs the test suite on every push and pull request targeting the `main` branch.
+GitHub Actions automatically runs the test suite on pushes and pull requests targeting the `main` branch.
 
 The CI workflow performs:
 
@@ -236,12 +299,32 @@ The CI workflow performs:
 3. Django system checks.
 4. Automated test execution using PostgreSQL.
 
-**Latest verified CI result:**
+**Last separately verified CI result:**
 
 - Workflow: Django CI
 - Tests passed: 38
 - Tests failed: 0
 - Result: Successful
+
+The local test count and the last verified CI test count are reported separately because they refer to different verification runs.
+
+## Backup and Recovery
+
+The production PostgreSQL database has been backed up using `pg_dump` in PostgreSQL custom archive format.
+
+The backup process was verified through:
+
+- Successful backup creation.
+- Transfer of the backup file to the local development machine.
+- Archive inspection using `pg_restore --list`.
+- Successful restoration into a separate test database.
+- Verification of restored tables, records, and migration history.
+
+The restoration test was performed on a separate local database without modifying the production database.
+
+A fresh backup should be created after the final production deployment.
+
+Production backup files and database credentials must never be committed to the repository.
 
 ## AI-Assisted Development
 
@@ -271,7 +354,7 @@ The development workflow uses:
 
 ## Project Goals
 
-Campus Events aims to deliver a reliable, maintainable, and user-friendly university event management system, while demonstrating sound software engineering principles and responsible AI-assisted development.
+Campus Events aims to deliver a reliable, maintainable, secure, and user-friendly university event management system, while demonstrating sound software engineering principles and responsible AI-assisted development.
 
 ---
 
