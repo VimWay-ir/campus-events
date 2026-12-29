@@ -39,11 +39,18 @@ def event_list(request):
     event_data = []
 
     for event in events:
+        participants = get_event_participants(event=event)
+
         item = {
             "event": event,
+            "confirmed_count": participants["confirmed_count"],
+            "remaining_capacity": max(
+                event.capacity - participants["confirmed_count"],
+                0,
+            ),
         }
 
-        if request.user.role == User.Role.STUDENT:
+        if request.user.is_superuser or request.user.role == User.Role.STUDENT:
             item.update(
                 get_student_event_status(
                     event=event,
@@ -76,15 +83,25 @@ def event_detail(request, event_id):
         status=Event.Status.ACTIVE,
     )
 
-    student_status = get_student_event_status(
-        event=event,
-        student=request.user,
-    )
+    participants = get_event_participants(event=event)
 
     context = {
         "event": event,
-        **student_status,
+        "confirmed_count": participants["confirmed_count"],
+        "waitlisted_count": participants["waitlisted_count"],
+        "remaining_capacity": max(
+            event.capacity - participants["confirmed_count"],
+            0,
+        ),
     }
+
+    if request.user.is_superuser or request.user.role == User.Role.STUDENT:
+        context.update(
+            get_student_event_status(
+                event=event,
+                student=request.user,
+            )
+        )
 
     return render(
         request,
@@ -137,7 +154,10 @@ def event_update(request, event_id):
                 organizer=request.user,
             )
 
-            form = EventForm(request.POST, instance=event)
+            form = EventForm(
+                request.POST,
+                instance=event,
+            )
 
             if form.is_valid():
                 confirmed_count = Registration.objects.filter(
@@ -173,7 +193,12 @@ def event_update(request, event_id):
 
                         for registration in waiting_registrations:
                             registration.status = Registration.Status.CONFIRMED
-                            registration.save(update_fields=["status", "updated_at"])
+                            registration.save(
+                                update_fields=[
+                                    "status",
+                                    "updated_at",
+                                ]
+                            )
 
                     return redirect("organizer_event_list")
 
@@ -183,6 +208,7 @@ def event_update(request, event_id):
             id=event_id,
             organizer=request.user,
         )
+
         form = EventForm(instance=event)
 
     return render(

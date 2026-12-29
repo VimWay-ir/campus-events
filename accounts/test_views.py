@@ -58,6 +58,37 @@ class DashboardTests(TestCase):
             "accounts/dashboard_admin.html",
         )
 
+    def test_superuser_with_student_role_sees_admin_dashboard(self):
+        superuser = User.objects.create_user(
+            username="superuser_student_role",
+            password="TestPass123!",
+            role=User.Role.STUDENT,
+            is_staff=True,
+            is_superuser=True,
+        )
+
+        self.client.force_login(superuser)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "accounts/dashboard_admin.html",
+        )
+
+    def test_create_superuser_assigns_admin_role(self):
+        superuser = User.objects.create_superuser(
+            username="created_superuser",
+            email="superuser@example.com",
+            password="TestPass123!",
+        )
+
+        self.assertEqual(superuser.role, User.Role.ADMIN)
+        self.assertTrue(superuser.is_staff)
+        self.assertTrue(superuser.is_superuser)
+        self.assertTrue(superuser.check_password("TestPass123!"))
+
     def test_anonymous_user_is_redirected_to_login(self):
         response = self.client.get(reverse("dashboard"))
 

@@ -139,7 +139,7 @@
                                 </div>
 
                                 <!-- Student Registration Status -->
-                                {% if request.user.role == "STUDENT" %}
+                                {% if request.user.is_superuser or request.user.role == "STUDENT" %}
 
                                     <div class="mb-3">
 
@@ -195,7 +195,15 @@
                                         View Details
                                     </button>
 
-                                    {% if request.user.role == "STUDENT" %}
+                                    <a
+                                        href="{% url 'event_detail' event.id %}"
+                                        class="btn btn-primary"
+                                    >
+                                        <i class="bi bi-box-arrow-up-right"></i>
+                                        Full Details
+                                    </a>
+
+                                    {% if request.user.is_superuser or request.user.role == "STUDENT" %}
 
                                         {% if item.registration %}
 

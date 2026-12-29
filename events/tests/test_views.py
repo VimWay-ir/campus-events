@@ -1,4 +1,3 @@
-
 from datetime import timedelta
 
 from django.test import TestCase
@@ -31,6 +30,14 @@ class EventViewTests(TestCase):
             role=User.Role.STUDENT,
         )
 
+        self.superuser = User.objects.create_user(
+            username="view_superuser",
+            password="TestPass123!",
+            role=User.Role.STUDENT,
+            is_staff=True,
+            is_superuser=True,
+        )
+
         start_time = timezone.now() + timedelta(days=5)
 
         self.event = Event.objects.create(
@@ -50,18 +57,100 @@ class EventViewTests(TestCase):
 
     def test_student_can_view_public_events(self):
         self.client.force_login(self.student)
-
         response = self.client.get(reverse("event_list"))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.event.title)
+
+    def test_event_list_shows_capacity_for_student(self):
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("event_list"))
+
+        self.assertEqual(response.status_code, 200)
+
+        item = next(
+            item
+            for item in response.context["event_data"]
+            if item["event"].id == self.event.id
+        )
+
+        self.assertEqual(item["confirmed_count"], 0)
+        self.assertEqual(item["remaining_capacity"], 2)
+
+    def test_event_list_shows_capacity_for_organizer(self):
+        Registration.objects.create(
+            student=self.student,
+            event=self.event,
+            status=Registration.Status.CONFIRMED,
+        )
+
+        self.client.force_login(self.organizer)
+        response = self.client.get(reverse("event_list"))
+
+        self.assertEqual(response.status_code, 200)
+
+        item = next(
+            item
+            for item in response.context["event_data"]
+            if item["event"].id == self.event.id
+        )
+
+        self.assertEqual(item["confirmed_count"], 1)
+        self.assertEqual(item["remaining_capacity"], 1)
+        self.assertNotIn("registration", item)
+
+    def test_superuser_with_student_role_can_view_public_events(self):
+        self.client.force_login(self.superuser)
+        response = self.client.get(reverse("event_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.event.title)
+
+        item = next(
+            item
+            for item in response.context["event_data"]
+            if item["event"].id == self.event.id
+        )
+
+        self.assertEqual(item["confirmed_count"], 0)
+        self.assertEqual(item["remaining_capacity"], 2)
+
+    def test_superuser_can_access_organizer_event_management(self):
+        self.client.force_login(self.superuser)
+        response = self.client.get(reverse("organizer_event_list"))
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_student_can_view_event_detail(self):
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("event_detail", args=[self.event.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.event.title)
+        self.assertEqual(response.context["confirmed_count"], 0)
+        self.assertEqual(response.context["remaining_capacity"], 2)
+
+    def test_organizer_can_view_event_detail(self):
+        self.client.force_login(self.organizer)
+        response = self.client.get(reverse("event_detail", args=[self.event.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["confirmed_count"], 0)
+        self.assertEqual(response.context["remaining_capacity"], 2)
+
+    def test_superuser_can_view_event_detail(self):
+        self.client.force_login(self.superuser)
+        response = self.client.get(reverse("event_detail", args=[self.event.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["confirmed_count"], 0)
+        self.assertEqual(response.context["remaining_capacity"], 2)
 
     def test_cancelled_event_is_not_shown_in_public_list(self):
         self.event.status = Event.Status.CANCELLED
         self.event.save(update_fields=["status"])
 
         self.client.force_login(self.student)
-
         response = self.client.get(reverse("event_list"))
 
         self.assertEqual(response.status_code, 200)
@@ -69,26 +158,19 @@ class EventViewTests(TestCase):
 
     def test_student_cannot_access_organizer_event_management(self):
         self.client.force_login(self.student)
-
         response = self.client.get(reverse("organizer_event_list"))
 
         self.assertEqual(response.status_code, 403)
 
     def test_organizer_cannot_edit_another_organizers_event(self):
         self.client.force_login(self.other_organizer)
-
-        response = self.client.get(
-            reverse("event_update", args=[self.event.id])
-        )
+        response = self.client.get(reverse("event_update", args=[self.event.id]))
 
         self.assertEqual(response.status_code, 404)
 
     def test_organizer_cannot_cancel_another_organizers_event(self):
         self.client.force_login(self.other_organizer)
-
-        response = self.client.post(
-            reverse("event_cancel", args=[self.event.id])
-        )
+        response = self.client.post(reverse("event_cancel", args=[self.event.id]))
 
         self.assertEqual(response.status_code, 404)
 
@@ -97,10 +179,7 @@ class EventViewTests(TestCase):
 
     def test_event_cancellation_requires_post(self):
         self.client.force_login(self.organizer)
-
-        response = self.client.get(
-            reverse("event_cancel", args=[self.event.id])
-        )
+        response = self.client.get(reverse("event_cancel", args=[self.event.id]))
 
         self.assertEqual(response.status_code, 405)
 
@@ -134,9 +213,7 @@ class EventViewTests(TestCase):
                 "start_datetime": self.event.start_datetime.strftime(
                     "%Y-%m-%d %H:%M:%S"
                 ),
-                "end_datetime": self.event.end_datetime.strftime(
-                    "%Y-%m-%d %H:%M:%S"
-                ),
+                "end_datetime": self.event.end_datetime.strftime("%Y-%m-%d %H:%M:%S"),
                 "venue": self.event.venue,
                 "capacity": 1,
             },
@@ -145,7 +222,6 @@ class EventViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
         self.event.refresh_from_db()
-
         self.assertEqual(self.event.capacity, 2)
         self.assertTrue(response.context["form"].errors)
 
@@ -188,9 +264,7 @@ class EventViewTests(TestCase):
                 "start_datetime": self.event.start_datetime.strftime(
                     "%Y-%m-%d %H:%M:%S"
                 ),
-                "end_datetime": self.event.end_datetime.strftime(
-                    "%Y-%m-%d %H:%M:%S"
-                ),
+                "end_datetime": self.event.end_datetime.strftime("%Y-%m-%d %H:%M:%S"),
                 "venue": self.event.venue,
                 "capacity": 2,
             },
@@ -202,7 +276,6 @@ class EventViewTests(TestCase):
         )
 
         waitlisted_registration.refresh_from_db()
-
         self.assertEqual(
             waitlisted_registration.status,
             Registration.Status.CONFIRMED,
@@ -211,9 +284,7 @@ class EventViewTests(TestCase):
     def test_organizer_can_cancel_own_event(self):
         self.client.force_login(self.organizer)
 
-        response = self.client.post(
-            reverse("event_cancel", args=[self.event.id])
-        )
+        response = self.client.post(reverse("event_cancel", args=[self.event.id]))
 
         self.assertRedirects(
             response,
@@ -221,8 +292,4 @@ class EventViewTests(TestCase):
         )
 
         self.event.refresh_from_db()
-
-        self.assertEqual(
-            self.event.status,
-            Event.Status.CANCELLED,
-        )
+        self.assertEqual(self.event.status, Event.Status.CANCELLED)
