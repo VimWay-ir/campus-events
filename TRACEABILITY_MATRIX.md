@@ -1,8 +1,8 @@
-# Requirements Traceability Matrix (RTM)
+﻿# Requirements Traceability Matrix (RTM)
 
-## Campus Events – University Event Management and Registration Platform
+## Campus Events â€“ University Event Management and Registration Platform
 
-**Repository:** [VimaCom/campus-events](https://github.com/VimaCom/campus-events)
+**Repository:** [VimWay-ir/campus-events](https://github.com/VimWay-ir/campus-events)
 
 **Production Application:** https://campus-events-352i.onrender.com
 
@@ -19,7 +19,7 @@ This document establishes traceability between the project requirements, impleme
 Its purpose is to:
 
 - Demonstrate how the instructor's requirements are addressed.
-- Connect business rules R1–R7 to their implementation and automated tests.
+- Connect business rules R1â€“R7 to their implementation and automated tests.
 - Identify the test modules responsible for verifying each feature.
 - Record the current implementation and verification status.
 - Distinguish automated test evidence from manual production verification.
@@ -65,7 +65,7 @@ A feature may be implemented while its complete production behavior remains only
 
 ---
 
-## 4. Business Rules Traceability (R1–R7)
+## 4. Business Rules Traceability (R1â€“R7)
 
 The business rules are implemented in the service layer. Views are responsible for handling requests and responses, while selectors provide query-oriented access to application data.
 
@@ -384,10 +384,10 @@ Demo accounts should remain available for instructor evaluation unless there is 
 | UI-01 | The application should provide role-specific dashboards. | Accounts dashboard tests and production verification. | VERIFIED |
 | UI-02 | Event information should be presented clearly. | Event list and detail views. | IMPLEMENTED |
 | UI-03 | Students should be able to identify registration and waiting-list status. | Registration history and waiting-list position display. | VERIFIED |
-| UI-04 | The interface should support common mobile viewport sizes. | Event listing reviewed at 390 × 844 viewport size. | PARTIALLY VERIFIED |
+| UI-04 | The interface should support common mobile viewport sizes. | Event listing reviewed at 390 أ— 844 viewport size. | PARTIALLY VERIFIED |
 | UI-05 | All application pages should be checked for mobile layout issues. | A complete multi-page mobile audit has not been confirmed. | PENDING |
 
-The mobile review confirmed that the event listing did not exhibit horizontal overflow at the tested viewport size of 390 × 844.
+The mobile review confirmed that the event listing did not exhibit horizontal overflow at the tested viewport size of 390 أ— 844.
 
 This review was limited to the event listing page. It must not be interpreted as a complete responsive-design or accessibility audit of the entire application.
 
@@ -402,7 +402,7 @@ This review was limited to the event listing page. It must not be interpreted as
 | `PROMPTS.md` | Chronological record of AI-assisted development prompts and outcomes. | IMPLEMENTED |
 | `SRS.md` | Software requirements specification. | PRESENT |
 | `ACCEPTANCE_CRITERIA.md` | Acceptance criteria for application functionality. | PRESENT |
-| `BUSINESS_RULES.md` | Formal description of business rules R1–R7. | PRESENT |
+| `BUSINESS_RULES.md` | Formal description of business rules R1â€“R7. | PRESENT |
 | `ARCHITECTURE.md` | Application architecture and design documentation. | PRESENT |
 | `TESTING_STRATEGY.md` | Testing approach and verification strategy. | PRESENT |
 | `SECURITY.md` | Security requirements and configuration documentation. | PRESENT |
@@ -470,13 +470,13 @@ The following table distinguishes implemented application functionality from tas
 | Item | Current Situation | Remaining Action |
 |---|---|---|
 | Core application features | Implemented and tested. | No known core implementation task remains in this matrix. |
-| Business rules R1–R7 | Implemented with automated test coverage. | Preserve tests during future changes. |
+| Business rules R1â€“R7 | Implemented with automated test coverage. | Preserve tests during future changes. |
 | Waiting-list position | Implemented and tested. | No known implementation task remains. |
 | Concurrency handling | A concurrent registration test passes. | Do not interpret one concurrency test as proof against all possible race conditions. |
 | Role-based access control | Automated and representative production checks passed. | Maintain server-side enforcement. |
 | Login rate limiting | Locally verified; production lockout behavior not independently tested. | Consider a controlled production verification if appropriate. |
 | Production deployment | Public application is available. | Confirm the exact deployed commit before final submission if required. |
-| Mobile responsiveness | Event listing reviewed at 390 × 844. | Review the remaining important pages on mobile. |
+| Mobile responsiveness | Event listing reviewed at 390 أ— 844. | Review the remaining important pages on mobile. |
 | Full accessibility audit | Not established by the current evidence. | Perform additional accessibility checks if required. |
 | Demo accounts | Four active accounts verified. | Include safe access instructions in the README without exposing production secrets. |
 | Documentation | Project documentation files are present. | Review consistency across all documentation files. |
@@ -501,8 +501,8 @@ The following table distinguishes implemented application functionality from tas
 
 ### Business Rules and Testing
 
-- [x] R1–R7 implemented.
-- [x] Automated tests cover the principal R1–R7 scenarios.
+- [x] R1â€“R7 implemented.
+- [x] Automated tests cover the principal R1â€“R7 scenarios.
 - [x] Automated test modules identified.
 - [x] Full recorded test suite passed: 60 tests.
 - [x] Concurrency test passed.

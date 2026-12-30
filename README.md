@@ -1,4 +1,4 @@
-# Campus Events
+﻿# Campus Events
 
 **A University Event Management and Registration Platform**
 
@@ -231,7 +231,7 @@ Install:
 ### 1. Clone the repository
 
 ``` bash
-git clone https://github.com/VimaCom/campus-events.git
+git clone https://github.com/VimWay-ir/campus-events.git
 cd campus-events
 ```
 
@@ -414,3 +414,4 @@ integrity, automated testing, and responsible AI-assisted development.
 ------------------------------------------------------------------------
 
 **Campus Events --- Discover. Register. Participate.**
+
